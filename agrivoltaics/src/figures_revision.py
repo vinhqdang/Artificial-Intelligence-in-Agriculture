@@ -33,13 +33,13 @@ def frontier():
 def ranking():
     """Differences in LER for every response; single responses with 95 % intervals."""
     from make_tables import RN
-    d = pd.read_csv(f"{Q.RES}/rev_ranking.csv"); d = d[d.how == "designed"]; C = [("CMA-ES schedule", "Phenology rule"), ("SALS", "CMA-ES schedule")]
-    R = [(k, r) for k in ("fixed", "window") for r in d[d.kind == k].response.unique()]; fig, ax = plt.subplots(1, 2, figsize=(7.2, 3.2), sharey=True, sharex=True)
-    for x, (a, b), c in zip(ax, C, ("#2a78d6", "#4a3aa7")):
+    d = pd.read_csv(f"{Q.RES}/rev_ranking.csv"); d = d[d.how == "designed"]; C = [("CMA-ES schedule", "Phenology rule"), ("SALS", "CMA-ES schedule"), ("SALS", "Crop-specific window")]
+    R = [(k, r) for k in ("fixed", "window") for r in d[d.kind == k].response.unique()]; fig, ax = plt.subplots(1, 3, figsize=(7.2, 3.2), sharey=True, sharex=True)
+    for x, (a, b), c in zip(ax, C, ("#2a78d6", "#4a3aa7", "#4a3aa7")):
         z = d[(d.a == a) & (d.b == b)].set_index(["kind", "response"]); x.axvspan(-0.01, 0.01, color="#efefef", lw=0); x.axvline(0, color=SEC, lw=0.8)
         for i, k in enumerate(R): q = z.loc[k]; x.plot([q.lo95, q.hi95], [i, i], color=c, lw=1.6); x.plot(q["diff"], i, "o", color=c, ms=6, mec="white", mew=1)
         for j, e in enumerate(("E2", "E3")): v = np.sort(z.loc[e]["diff"].values); x.plot(v, len(R) + j + np.linspace(-0.25, 0.25, len(v)), "o", color=c, ms=3.5, alpha=0.75, mew=0)
-        x.set_xlabel("Difference in LER"); x.set_title(f"{a} $-$ {b[0].lower() + b[1:] if b[0] == 'P' else b}", loc="left", fontsize=8); x.grid(axis="x", color=GRID, lw=0.4)
+        x.set_xlabel("Difference in LER"); x.set_title(f"{a} $-$ {b[0].lower() + b[1:] if b[1] != 'M' else b}", loc="left", fontsize=7); x.grid(axis="x", color=GRID, lw=0.4)
     ax[0].set_yticks(range(len(R) + 2)); ax[0].set_yticklabels([RN.get(r, r.replace("-0", "–0").replace("window", "critical period").capitalize()) for _, r in R] + ["Members of E2", "Members of E3"], color=INK); ax[0].invert_yaxis()
     fig.tight_layout(); save(fig, "ranking")
 

@@ -10,7 +10,7 @@ from analysis import region
 
 pd.set_option("display.width", 230); pd.set_option("display.max_columns", 40)
 RULES = ["Standard tracking", "Seasonal, extended window", "Seasonal, calendar maturity", "Seasonal, simulated maturity", "Stress rule", "Light-budget rule",
-         "Phenology rule", "Tuned window", "CMA-ES schedule"]
+         "Phenology rule", "Tuned window", "CMA-ES schedule", "Crop-specific window"]
 ALL = RULES + ["SALS"]; CORE = ["Phenology rule", "CMA-ES schedule", "SALS"]
 AREA = pd.read_csv(f"{Q.ROOT}/data/phys_area_by_crop.csv", index_col=0).iloc[:, 0]
 A = np.array([AREA[k] for k in ("whea", "rice", "maiz", "soyb", "pota")])
@@ -40,7 +40,7 @@ def order(t, names=ALL):
     return t.assign(_o=t.method.map({m: i for i, m in enumerate(names)})).sort_values("_o", kind="stable").drop(columns="_o")
 
 
-PAIRS = [("SALS", "CMA-ES schedule"), ("SALS", "Tuned window"), ("SALS", "Phenology rule"), ("CMA-ES schedule", "Phenology rule"), ("CMA-ES schedule", "Tuned window"),
+PAIRS = [("SALS", "Crop-specific window"), ("Crop-specific window", "CMA-ES schedule"), ("Crop-specific window", "Phenology rule"), ("SALS", "CMA-ES schedule"), ("SALS", "Tuned window"), ("SALS", "Phenology rule"), ("CMA-ES schedule", "Phenology rule"), ("CMA-ES schedule", "Tuned window"),
          ("Tuned window", "Phenology rule"), ("Light-budget rule", "Tuned window"), ("CMA-ES schedule", "Light-budget rule"), ("SALS", "Seasonal, simulated maturity"), ("CMA-ES schedule", "Seasonal, simulated maturity"),
          ("CMA-ES schedule", "Seasonal, calendar maturity"), ("CMA-ES schedule", "Seasonal, extended window"), ("Phenology rule", "Seasonal, simulated maturity"),
          ("Phenology rule", "Standard tracking"), ("CMA-ES schedule", "Standard tracking"), ("SALS", "Standard tracking")]
@@ -52,8 +52,8 @@ def main():
     save(pd.DataFrame([contrast(d, a, b, c, z) for a, b in PAIRS for c in ("ler", "e", "r") for z in ((0, 5, 10, 15) if c == "ler" else (10,))]), "contrasts")
     d["area"] = weights(d.site.values, "pairs")
     # weighted contrast of SALS and the optimised schedule
-    p = d.pivot(index="site", columns="method", values="ler"); v = p["SALS"] - p["CMA-ES schedule"]; yo = d[d.method == "SALS"].set_index("site").yo.loc[v.index].values
-    save(pd.DataFrame([dict(weighting=k, diff=float((weights(v.index.values, k, yo) * v.values).sum())) for k in ("pairs", "crop", "area", "production")]), "contrast_weighted")
+    p = d.pivot(index="site", columns="method", values="ler"); yo = d[d.method == "SALS"].set_index("site").yo.loc[p.index].values
+    save(pd.DataFrame([dict(a="SALS", b=b, weighting=k, diff=float((weights(p.index.values, k, yo) * (p["SALS"] - p[b]).values).sum())) for b in ("CMA-ES schedule", "Crop-specific window") for k in ("pairs", "crop", "area", "production")]), "contrast_weighted")
     m = matched(ALL); dm = m.groupby(["method", "split", "site"]).ler.mean().groupby(["method", "site"]).mean().reset_index(); dm.to_csv(f"{RES}/rev_matched_pairs.csv", index=False)
     save(pd.DataFrame([contrast(dm, a, b, "ler", z) for a, b in PAIRS for z in (0, 5, 10, 15)]), "matched")
     # by split and by training seed
@@ -61,12 +61,12 @@ def main():
     for name, xs, ms in [(f"split {s}", x[x.split == s], m[m.split == s]) for s in Q.SPLITS] + \
                         [(f"seed {s}", x[(x.method != "SALS") | x.run.str.endswith(f"seed{s}")], m[(m.method != "SALS") | m.run.str.endswith(f"seed{s}")]) for s in (0, 1, 2)]:
         for how, q in (("designed", by_pair(xs)), ("matched", ms.groupby(["method", "split", "site"]).ler.mean().groupby(["method", "site"]).mean().reset_index())):
-            rows.append(dict(subset=name, how=how, **contrast(q, "SALS", "CMA-ES schedule", "ler", 10)))
+            rows += [dict(subset=name, how=how, **contrast(q, "SALS", b, "ler", 10)) for b in ("CMA-ES schedule", "Crop-specific window")]
     save(pd.DataFrame(rows), "split_seed")
     # equivalence (two one-sided tests at 5 %: 90 % interval inside the margin)
     rows = []
     for how, q in (("designed", d), ("matched", dm)):
-        for a, b in (("SALS", "CMA-ES schedule"), ("SALS", "Tuned window"), ("CMA-ES schedule", "Tuned window")):
+        for a, b in (("SALS", "CMA-ES schedule"), ("SALS", "Crop-specific window"), ("SALS", "Tuned window"), ("CMA-ES schedule", "Tuned window")):
             pv = q.pivot(index="site", columns="method", values="ler")[[a, b]].dropna(); v = (pv[a] - pv[b]).values
             for z in (0, 10, 15):
                 B = Q.boot(v, Q.blocks(pv.index.values, z), 10000)
@@ -77,10 +77,11 @@ def main():
     # crops and regions
     d["crop"] = [CROPS[c] for c in CROP[d.site]]; d["region"] = [region(la, lo) for la, lo in zip(SITES.lat[d.site], SITES.lon[d.site])]; rows = []
     for by in ("crop", "region"):
-        for (k, meth), z in d[d.method.isin(CORE + ["Standard tracking"])].groupby([by, "method"]):
+        for (k, meth), z in d[d.method.isin(CORE + ["Standard tracking", "Crop-specific window"])].groupby([by, "method"]):
             lo, hi = np.quantile(Q.boot(z.r.values, Q.blocks(z.site.values, 10)), [.025, .975]); rows.append(dict(by=by, group=k, method=meth, pairs=len(z), GCR=z.g.mean(), E=z.elec.mean(), e=z.e.mean(), r=z.r.mean(), r_lo=lo, r_hi=hi,
                              r_prod=z.y.sum() / z.yo.sum(), pairs_ok=z.ok.mean() * 100, seasons_ok=z.season_ok.mean() * 100, LER=z.ler.mean()))
     save(pd.DataFrame(rows), "groups")
+    save(pd.DataFrame([dict(crop=k, **contrast(z, a, b)) for k, z in d.groupby("crop") for a, b in (("SALS", "CMA-ES schedule"), ("SALS", "Crop-specific window"), ("Crop-specific window", "CMA-ES schedule"), ("CMA-ES schedule", "Phenology rule"))]), "crop_contrasts")
 
 
 def resolution():

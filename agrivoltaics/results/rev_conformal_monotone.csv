@@ -1,0 +1,3 @@
+level,units,units_with_violation,share,steps_violating,largest_fall_in_retention,retention_falls,largest_rise_in_loss
+pair x member,3252,0,0.0,0.0,0.014359814128301673,5.50430504305043,
+pair (mean over members),271,0,0.0,0.0,,,0.0

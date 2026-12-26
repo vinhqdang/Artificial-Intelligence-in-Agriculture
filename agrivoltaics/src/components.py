@@ -9,7 +9,7 @@ serves every response (`yields` below). Rainfed and irrigated rows are stored se
 Usage: python components.py SPLIT METHOD [scen=baseline] [kappa=1.0] [step=0.025] [noise=1.0] [years=all|test] [suffix=]
 SPLIT 0, 1, 2: held-out sites of that split; u: sites held out in at least one split; trN: training sites and 2001-2014 seasons of split N, thinned.
 METHOD: static | seasonal | seasonal_calendar | seasonal_physio | phenology | stress | window:a,b | ramp:a,b,w1,w2,level |
-budget:a,b,t[,t,t,t,t] | fixed:deg | net:NAME. Output: results/comp/*.parquet (restartable)."""
+budget:a,b,t[,t,t,t,t] | cropwindow:a1,..,a5,b1,..,b5 | fixed:deg | net:NAME. Output: results/comp/*.parquet (restartable)."""
 import os, sys, time, json
 import numpy as np, pandas as pd, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,7 +30,8 @@ def method(spec):
     return {"static": lambda: None, "seasonal": lambda: A.u_season, "seasonal_calendar": lambda: A.u_season_calendar,
             "seasonal_physio": lambda: A.u_season_physio, "phenology": lambda: A.u_phenology, "stress": lambda: A.u_stress,
             "window": lambda: A.make_window(*x), "ramp": lambda: A.make_ramp(*x), "fixed": lambda: A.FixedAngle(x[0]),
-            "budget": lambda: A.make_budget(x[0], x[1], x[2] if len(x) == 3 else x[2:])}[k]()
+            "budget": lambda: A.make_budget(x[0], x[1], x[2] if len(x) == 3 else x[2:]),
+            "cropwindow": lambda: A.make_crop_window(x[:5], x[5:])}[k]()
 
 
 def heldout(split):

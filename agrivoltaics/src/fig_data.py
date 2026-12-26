@@ -28,7 +28,7 @@ for ax, (ct, crops, title) in zip(axs, panels):
     ax.set_title(f"{title}  (n = {len(x)})", fontsize=7.5); ax.set_xlim(0, 62); ax.set_ylim(0, 1.45); ax.set_xlabel("Shade (%)")
 axs[0].set_ylabel("Relative yield")
 h, l = axs[1].get_legend_handles_labels()
-fig.legend(h + [plt.Line2D([], [], color="#15803d", lw=0.8)], l + ["simulator, five ensemble members"], loc="lower center", ncol=3, fontsize=6.5, frameon=False)
+fig.legend(h + [plt.Line2D([], [], color="#15803d", lw=0.8)], l + ["simulator, 12 ensemble members"], loc="lower center", ncol=3, fontsize=6.5, frameon=False)
 fig.tight_layout(rect=(0, 0.14, 1, 1)); fig.savefig(f"{FIG}/data_shade.pdf", bbox_inches="tight"); fig.savefig(f"{FIG}/data_shade.png", dpi=200); plt.close(fig)
 # ---- (2) crop calendars
 s = pd.read_csv(f"{ROOT}/data/sites.csv")

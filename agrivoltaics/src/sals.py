@@ -277,6 +277,16 @@ def make_window(a, b):
     return u_window
 
 
+def make_crop_window(a, b):
+    """Phenology window with crop-specific bounds: a and b hold one number per crop (wheat, rice, maize, soybean, potato)."""
+    ta, tb = torch.as_tensor(a, dtype=torch.float32), torch.as_tensor(b, dtype=torch.float32)
+
+    def u_crop_window(f):
+        lo, hi = (f[:, 13:18] * ta).sum(1), (f[:, 13:18] * tb).sum(1)
+        return f[:, 8] * ((f[:, 0] > lo) & (f[:, 0] < hi)).float()
+    return u_crop_window
+
+
 class FixedAngle:
     """Non-tracking array held at a constant rotation angle (degrees; 0 = flat)."""
     def __init__(self, deg):

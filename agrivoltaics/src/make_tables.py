@@ -4,7 +4,7 @@ import os, sys, json
 import numpy as np, pandas as pd
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); RES = os.environ.get("AV_RES", f"{ROOT}/results"); TAB = os.environ.get("AV_TAB", f"{ROOT}/manuscript/tables")
 rd = lambda n: pd.read_csv(f"{RES}/{n}.csv"); T = {}
-ORDER = ["Standard tracking", "Seasonal, extended window", "Seasonal, calendar maturity", "Seasonal, simulated maturity", "Stress rule", "Light-budget rule", "Phenology rule", "Tuned window", "CMA-ES schedule", "SALS"]
+ORDER = ["Standard tracking", "Seasonal, extended window", "Seasonal, calendar maturity", "Seasonal, simulated maturity", "Stress rule", "Light-budget rule", "Phenology rule", "Tuned window", "CMA-ES schedule", "Crop-specific window", "SALS"]
 FOUR = ["Standard tracking", "Phenology rule", "CMA-ES schedule", "SALS"]; SC = {"baseline": "Baseline", "+1.5C": r"$+1.5$\,\textdegree C", "+2C": r"$+2$\,\textdegree C", "+3C": r"$+3$\,\textdegree C"}
 
 
@@ -40,7 +40,7 @@ def r_main():
         [r" & & & & & \multicolumn{2}{c}{At floor (\%)} & \multicolumn{3}{c}{LER}", r"\cmidrule(lr){6-7}\cmidrule(lr){8-10}", "Controller & GCR & $E$ & $e$ & Retention & Seasons & Pairs & Equal weight & Area & Production"], rows)
 
 
-PAIRS = [("SALS", "CMA-ES schedule"), ("SALS", "Tuned window"), ("SALS", "Phenology rule"), ("CMA-ES schedule", "Tuned window"), ("CMA-ES schedule", "Phenology rule"), ("CMA-ES schedule", "Light-budget rule"), ("CMA-ES schedule", "Seasonal, simulated maturity"), ("CMA-ES schedule", "Seasonal, calendar maturity"), ("CMA-ES schedule", "Seasonal, extended window"), ("CMA-ES schedule", "Standard tracking")]
+PAIRS = [("SALS", "Crop-specific window"), ("SALS", "CMA-ES schedule"), ("SALS", "Tuned window"), ("SALS", "Phenology rule"), ("Crop-specific window", "CMA-ES schedule"), ("CMA-ES schedule", "Tuned window"), ("CMA-ES schedule", "Phenology rule"), ("CMA-ES schedule", "Seasonal, simulated maturity"), ("CMA-ES schedule", "Seasonal, calendar maturity"), ("CMA-ES schedule", "Seasonal, extended window"), ("CMA-ES schedule", "Standard tracking")]
 
 
 @table
@@ -59,7 +59,7 @@ def s_equivalence():
     d = rd("rev_equivalence"); rows = []
     for h in ("designed", "matched"):
         rows.append(sub("At the designed density" if h == "designed" else "At a matched retention of 0.90", 8))
-        for a, b in (("SALS", "CMA-ES schedule"), ("CMA-ES schedule", "Tuned window")):
+        for a, b in (("SALS", "CMA-ES schedule"), ("SALS", "Crop-specific window")):
             for bl in (0, 10, 15):
                 x = d[(d.how == h) & (d.a == a) & (d.b == b) & (d.block == bl)].set_index("margin"); q = x.iloc[0]; rows.append([f"{a} $-$ {b}", "pair" if bl == 0 else f"{bl}\\textdegree", f(q["diff"], 4, True), ci(q, "lo90", "hi90", 4), *[f(x.p_tost[k], 3) if x.p_tost[k] >= .0005 else "$<0.001$" for k in (.0025, .005, .01, .02)]])
     put("s_equivalence", "Equivalence tests (two one-sided bootstrap tests) for margins $\\delta$ in LER. $p<0.05$ means that a difference as large as $\\delta$ in either direction is rejected.", "tab:s-equivalence", "llcccccc", [r" & & & & \multicolumn{4}{c}{$p$ for $\delta=$}", r"\cmidrule(lr){5-8}", r"Contrast & Unit & Difference & 90\% interval & 0.0025 & 0.005 & 0.01 & 0.02"], rows)
@@ -77,9 +77,11 @@ def s_blocks():
 @table
 def s_splits():
     d = rd("rev_split_seed"); rows = []
-    for s in d.subset.unique():
-        x = d[d.subset == s].set_index("how"); rows.append([s.replace("split ", "Split ").replace("seed ", "Seed "), *[v for h in ("designed", "matched") for v in (int(x.pairs[h]), f(x["diff"][h], 4, True), ci(x.loc[h], d=4))]])
-    put("s_splits", "SALS minus the CMA-ES schedule in LER by spatial split (mean of three seeds) and by training seed (pooled over splits).", "tab:s-splits", "lcccccc", [r" & \multicolumn{3}{c}{Designed density} & \multicolumn{3}{c}{Matched retention}", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}", r"Subset & Pairs & Difference & 95\% interval & Pairs & Difference & 95\% interval"], rows)
+    for b in ("CMA-ES schedule", "Crop-specific window"):
+      rows.append(sub(f"SALS minus {b[0].lower() + b[1:] if b[1] == 'r' else 'the ' + b}", 7))
+      for s in d.subset.unique():
+        x = d[(d.subset == s) & (d.b == b)].set_index("how"); rows.append([s.replace("split ", "Split ").replace("seed ", "Seed "), *[v for h in ("designed", "matched") for v in (int(x.pairs[h]), f(x["diff"][h], 4, True), ci(x.loc[h], d=4))]])
+    put("s_splits", "SALS minus the two optimised schedules in LER by spatial split (mean of three seeds) and by training seed (pooled over splits).", "tab:s-splits", "lcccccc", [r" & \multicolumn{3}{c}{Designed density} & \multicolumn{3}{c}{Matched retention}", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}", r"Subset & Pairs & Difference & 95\% interval & Pairs & Difference & 95\% interval"], rows)
 
 
 RN = {"proportional growth (main)": "Proportional growth (main analysis)", "calibrated": "Calibrated to the meta-analysis", "field-fitted": "Fitted to field trials", "harsh": "Harsh", "no harvest-index penalty": "No harvest-index penalty"}
@@ -87,20 +89,20 @@ RN = {"proportional growth (main)": "Proportional growth (main analysis)", "cali
 
 @table
 def r_ranking():
-    d = rd("rev_ranking"); d = d[d.how == "designed"]; L = rd("rev_ranking_ler").set_index(["kind", "response"]); C = [("CMA-ES schedule", "Standard tracking"), ("CMA-ES schedule", "Seasonal, simulated maturity"), ("CMA-ES schedule", "Phenology rule"), ("SALS", "CMA-ES schedule")]; rows = []
+    d = rd("rev_ranking"); d = d[d.how == "designed"]; L = rd("rev_ranking_ler").set_index(["kind", "response"]); C = [("CMA-ES schedule", "Standard tracking"), ("CMA-ES schedule", "Seasonal, simulated maturity"), ("CMA-ES schedule", "Phenology rule"), ("SALS", "CMA-ES schedule"), ("SALS", "Crop-specific window")]; rows = []
     def line(k, r, name):
         z = d[(d.kind == k) & (d.response == r)]; o = [name, f(L.loc[(k, r), "CMA-ES schedule"])]
         for a, b in C: q = z[(z.a == a) & (z.b == b)].iloc[0]; o.append(f"{f(q['diff'], 3, True)} ({ci(q)})")
         return o
     for k, t in (("fixed", "Fixed responses"), ("window", "Critical period of the harvest index")):
-        rows.append(sub(t, 6)); rows += [line(k, r, RN.get(r, r.replace("-0", "--0").replace("window ", "period ").capitalize())) for r in d[d.kind == k].response.unique()]
-    rows.append(sub("Ensembles: mean (smallest to largest) over the 12 members", 6))
+        rows.append(sub(t, 7)); rows += [line(k, r, RN.get(r, r.replace("-0", "--0").replace("window ", "period ").capitalize())) for r in d[d.kind == k].response.unique()]
+    rows.append(sub("Ensembles: mean (smallest to largest) over the 12 members", 7))
     for k in ("E2", "E3"):
         z = d[d.kind == k]; l = L.loc[k]["CMA-ES schedule"]; o = [k, f"{f(l.mean())} ({f(l.min())}--{f(l.max())})"]
         for a, b in C: q = z[(z.a == a) & (z.b == b)]["diff"]; o.append(f"{f(q.mean(), 3, True)} ({f(q.min(), 3, True)} to {f(q.max(), 3, True)})")
         rows.append(o)
-    put("r_ranking", "Ranking of the controllers when the shade response changes. The controllers are those trained and tuned under the main response; the density is designed again under each response. LER of the CMA-ES schedule and differences in LER, with 95\\% block-bootstrap intervals for the single responses.", "tab:r-ranking", "lccccc",
-        [r" & & \multicolumn{3}{c}{CMA-ES schedule minus} & SALS minus", r"\cmidrule(lr){3-5}\cmidrule(lr){6-6}", "Shade response & LER & Standard tracking & Seasonal, simulated maturity & Phenology rule & CMA-ES schedule"], rows, size=r"\scriptsize")
+    put("r_ranking", "Ranking of the controllers when the shade response changes. The controllers are those trained and tuned under the main response; the density is designed again under each response. LER of the CMA-ES schedule and differences in LER, with 95\\% block-bootstrap intervals for the single responses.", "tab:r-ranking", "lcccccc",
+        [r" & & \multicolumn{3}{c}{CMA-ES schedule minus} & \multicolumn{2}{c}{SALS minus}", r"\cmidrule(lr){3-5}\cmidrule(lr){6-7}", "Shade response & LER & Standard tracking & Seasonal, simulated maturity & Phenology rule & CMA-ES schedule & Crop-specific window"], rows, size=r"\scriptsize")
 
 
 def rule_name(r): return {"0.900": "Mean response, floor 0.90", "response known": "True response known"}.get(r, f"Margin: floor {r[:4]}")
@@ -228,8 +230,8 @@ def s_groups():
     d = rd("rev_groups"); rows = []
     for by in ("crop", "region"):
         rows.append(sub("By crop" if by == "crop" else "By region", 8)); z = d[d.by == by]
-        for g in z.group.unique(): q = z[z.group == g].set_index("method"); x = q.loc["CMA-ES schedule"]; rows.append([g.capitalize() if by == "crop" else g.replace("&", r"\&"), int(x.pairs), f(x.GCR), f(x.E, 0), f"{f(x.r)} ({f(x.r_lo)}--{f(x.r_hi)})", f(x.r_prod), f(x.pairs_ok, 0), " / ".join(f(q.LER[m]) for m in FOUR)])
-    put("s_groups", "Crops and regions: CMA-ES schedule at the designed density, and LER of standard tracking / phenology rule / CMA-ES schedule / SALS. Retention with its 95\\% block-bootstrap interval; production-weighted retention: sum of yields over sum of open-field yields.", "tab:s-groups", "lccccccc", r"Group & Pairs & GCR & $E$ & Retention & Production-weighted & Pairs at floor (\%) & LER", rows, size=r"\scriptsize")
+        for g in z.group.unique(): q = z[z.group == g].set_index("method"); x = q.loc["CMA-ES schedule"]; rows.append([g.capitalize() if by == "crop" else g.replace("&", r"\&"), int(x.pairs), f(x.GCR), f(x.E, 0), f"{f(x.r)} ({f(x.r_lo)}--{f(x.r_hi)})", f(x.r_prod), f(x.pairs_ok, 0), " / ".join(f(q.LER[m]) for m in FOUR[:3] + ["Crop-specific window", "SALS"])])
+    put("s_groups", "Crops and regions: CMA-ES schedule at the designed density, and LER of standard tracking / phenology rule / CMA-ES schedule / crop-specific window / SALS. Retention with its 95\\% block-bootstrap interval; production-weighted retention: sum of yields over sum of open-field yields.", "tab:s-groups", "lccccccc", r"Group & Pairs & GCR & $E$ & Retention & Production-weighted & Pairs at floor (\%) & LER", rows, size=r"\scriptsize")
 
 
 @table
@@ -260,13 +262,29 @@ def s_warming():
 
 
 @table
+def s_mlcurves():
+    L = rd("shade_ml_curves").set_index(["ctype", "s"]); CT = {"wheat": "C3 cereals", "rice": "C3 cereals", "maize": "maize", "soybean": "grain legumes", "potato": "tubers/root crops"}; rows = []
+    E = pd.concat([rd(f"spread_E2_m{m}").assign(m=m) for m in range(12)]); low = {str(k).lower(): k for k in L.index.get_level_values(0).unique()}
+    for c in CT:
+        for q in (0.2, 0.4):
+            l = L.loc[(low[CT[c].lower()], q)]; v = np.array([np.interp(q, z.shading, z.rel_yield) for _, z in E[E.crop == c].sort_values("shading").groupby("m")]); rows.append([c.capitalize() if q == 0.2 else "", f"{q * 100:.0f}", f"{f(l['median'], 2)} ({f(l.lo, 2)}--{f(l.hi, 2)})", f"{f(v.mean(), 2)} ({f(v.min(), 2)}--{f(v.max(), 2)})", f(1 - q, 2)])
+    put("s_mlcurves", "Relative yield at 20 and 40\\% shade: curve learned from the meta-analysis (median and 80\\% bootstrap interval over studies; rice: curve of C3 cereals) and season simulations with ensemble E2 (mean and range of the 12 members; standard tracking, rainfed crops).", "tab:s-mlcurves", "lcccc", r"Crop & Shade (\%) & Learned curve & Simulator, E2 & Proportional loss", rows)
+
+
+@table
+def s_scale():
+    d = rd("rev_scale"); put("s_scale", "Electricity and module capacity if 5\\% of the physical area of each crop were equipped at the densities designed for the floor, and the share of the crops in the electricity.", "tab:s-scale", "llccccccc", [r" & & & & \multicolumn{5}{c}{Share of electricity (\%)}", r"\cmidrule(lr){5-9}", r"Climate & Controller & PWh\,yr$^{-1}$ & TWp & Wheat & Rice & Maize & Soybean & Potato"], [[SC[r.scenario] if r.method == "Standard tracking" else "", r.method, f(r.PWh, 1), f(r.TWp, 1), *[f(r[f"share_{c}"], 0) for c in ("wheat", "rice", "maize", "soybean", "potato")]] for k in SC for m in ("Standard tracking", "CMA-ES schedule", "SALS") for r in d[(d.scenario == k) & (d.method == m)].iloc])
+
+
+@table
 def s_tuned():
     rows = []
     for sp in range(3):
         b = f"{RES}/ramp_tuning{'' if sp == 0 else f'_split{sp}'}_s"; w = rd("phenology_tuning" + ("" if sp == 0 else f"_split{sp}")); w = w.loc[w.e_at_floor.idxmax()]; rows.append([sp, "Tuned window", f(w.a, 3), f(w.b, 3), "--", "--", "1", f(w.e_at_floor, 4)]); best = max(range(1, 4), key=lambda s: json.load(open(f"{b}{s}.json"))["e_at_floor"])
         for s in (1, 2, 3): j = json.load(open(f"{b}{s}.json")); rows.append(["", f"CMA-ES run {s}" + (" (used)" if s == best else ""), *[f(v, 3) for v in j["params"]], f(j["e_at_floor"], 4)])
+        j = json.load(open(f"{RES}/crop_window_split{sp}.json")); rows += [["", f"Crop-specific window, {c}", f(j["a"][i], 3), f(j["b"][i], 3), "--", "--", "1", f(j["e_at_floor"][i], 4)] for i, c in enumerate(("wheat", "rice", "maize", "soybean", "potato"))]
         j = json.load(open(f"{RES}/budget_tuning_split{sp}.json")); rows.append(["", "Light-budget rule: targets " + ", ".join(f"{t:g}" for t in j["target"]), f(j["window"][0], 3), f(j["window"][1], 3), *["--"] * 4])
-    put("s_tuned", "Tuned schedules by split. Start and end as shares of the thermal requirement; $e$ at the floor is the objective on the training seasons. Light-budget targets (MJ\\,m$^{-2}$\\,d$^{-1}$) in the order wheat, rice, maize, soybean, potato.", "tab:s-tuned", "llcccccc", "Split & Rule & Start & End & Ramp in & Ramp out & Level & $e$ at the floor", rows)
+    put("s_tuned", "Tuned schedules by split. Start and end as shares of the thermal requirement; $e$ at the floor is the objective on the training seasons; it is not comparable between rules, because their samples of training seasons differ (500, 300 and 200 for each crop). Light-budget targets (MJ\\,m$^{-2}$\\,d$^{-1}$) in the order wheat, rice, maize, soybean, potato.", "tab:s-tuned", "llcccccc", "Split & Rule & Start & End & Ramp in & Ramp out & Level & $e$ at the floor", rows)
 
 
 @table

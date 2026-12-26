@@ -18,7 +18,7 @@ FIXED = {"proportional growth (main)": (np.zeros(5), H, "main"), "calibrated": (
 WINDOWS = {"no harvest-index penalty": (np.zeros(5), 0 * H, "main"), "early window 0.30-0.50": (np.zeros(5), H, "early"), "late window 0.60-0.80": (np.zeros(5), H, "late"), "broad window 0.30-0.80": (np.zeros(5), H, "broad")}
 mean_resp = lambda R: (np.mean([r[0] for r in R], 0), np.mean([r[1] for r in R], 0), "main")
 key = lambda r: (tuple(np.round(r[0], 9)), tuple(np.round(r[1], 9)), r[2])
-CTRL = "CMA-ES schedule"          # controller of the design analyses
+CW = "Crop-specific window"; CTRL = "CMA-ES schedule"          # controller of the design analyses
 MARGINS = np.round(np.arange(0.90, 0.9901, 0.005), 3)
 
 
@@ -27,10 +27,10 @@ def ranking():
     rows, pr = [], []
     allr = [("fixed", k, r) for k, r in FIXED.items()] + [("window", k, r) for k, r in WINDOWS.items()] + [(e, f"member {i}", r) for e in ENS for i, r in enumerate(ENS[e])]
     for kind, name, r in allr:
-        d = Q.by_pair(Q.evaluate(["Standard tracking", "Seasonal, simulated maturity", "Phenology rule", "Tuned window", CTRL, "SALS"], resp=r))
-        dm = Q.matched([CTRL, "SALS"], resp=r); dm = dm.groupby(["method", "split", "site"]).ler.mean().groupby(["method", "site"]).mean().reset_index()
+        d = Q.by_pair(Q.evaluate(["Standard tracking", "Seasonal, simulated maturity", "Phenology rule", "Tuned window", CTRL, CW, "SALS"], resp=r))
+        dm = Q.matched([CTRL, CW, "SALS"], resp=r); dm = dm.groupby(["method", "split", "site"]).ler.mean().groupby(["method", "site"]).mean().reset_index()
         t = table(d).set_index("method").LER
-        for how, q, ab in [("designed", d, [("SALS", CTRL), (CTRL, "Phenology rule"), (CTRL, "Seasonal, simulated maturity"), (CTRL, "Standard tracking")]), ("matched", dm, [("SALS", CTRL)])]:
+        for how, q, ab in [("designed", d, [("SALS", CTRL), ("SALS", CW), (CW, CTRL), (CTRL, "Phenology rule"), (CTRL, "Seasonal, simulated maturity"), (CTRL, "Standard tracking")]), ("matched", dm, [("SALS", CTRL), ("SALS", CW)])]:
             for a, b in ab: rows.append(dict(kind=kind, response=name, how=how, **Q.contrast(q, a, b)))
         pr.append(dict(kind=kind, response=name, **t.to_dict())); print(kind, name, flush=True)
     R = pd.DataFrame(rows); save(pd.DataFrame(pr), "ranking_ler"); save(R, "ranking")
