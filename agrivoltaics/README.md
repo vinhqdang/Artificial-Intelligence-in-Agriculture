@@ -1,6 +1,6 @@
 # Tracker control for agrivoltaics under a yield floor
 
-Code, data pipeline and manuscript of a study prepared for *Smart Agricultural Technology* (see `SUBMISSION.md` for the history).
+Code, data pipeline and manuscript of a study submitted to *Smart Agricultural Technology* (see `SUBMISSION.md` for the history).
 
 A differentiable simulator (solar geometry, single-axis trackers with backtracking, PV output, light at the crop, soil water, SIMPLE crop model with a shade penalty around flowering) is used to train a neural controller (SALS, simulation-trained adaptive light sharing) that decides every day how much light the modules leave to the crop. It is compared with standard tracking, written rules and optimised schedules. The array density of a site is chosen from its 2001-2014 seasons so that the mean yield stays at 90 % of the open field, and results are for the years 2015-2019 of 222 crop-site pairs held out in three spatial splits (400 pairs in total; wheat, rice, maize, soybean, potato).
 

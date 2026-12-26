@@ -78,7 +78,13 @@ Open items before submitting:
 - The notice advises reducing text similarity and checking the English before a transfer; no similarity figure was given.
 - All three submissions so far (AIA-D-26-01992, AGSY-D-26-04991, COMPAG-D-26-11872) were returned without external review.
 
-## Fourth submission: Smart Agricultural Technology (package ready, not submitted)
+## Fourth submission: Smart Agricultural Technology — submitted
+- Submitted: 2026-12-26 (date on which the submission was reported; date of the system confirmation to be added).
+- Manuscript number: to be added.
+- Title: "When does learning improve agrivoltaic tracker control? A comparison with optimised crop-specific schedules under yield constraints".
+- Version prepared for submission: commit `128db06`.
+- Article type: regular article recommended, none of the special issues offered (Smart Irrigation, Spectral Imaging & AI, Targeted Crop Protection) fits; the type selected in the system is to be confirmed.
+- Status: waiting for the editor's first decision.
 - Package: `agrivoltaics/submission_SmartAgriculturalTechnology/` (cover letter, abstract, highlights, graphical abstract, LaTeX source zip, manuscript PDF 40 pages, supplement PDF 39 pages, separate figure files, title/abstract/keywords text).
 - Format per the guide for authors: abstract within 250 words, 7 keywords, 5 highlights of at most 85 characters, numbered references with abbreviated journal names, single anonymised review, research data Option B. The journal is open access and charges an article publishing charge.
 - Field trials: the simulator is tested, without refitting, against 20 yield comparisons from four published trials under solar trackers. It underestimates yield retention by 0.09 on average (RMSE 0.15 against 0.14 for proportional loss).
@@ -104,7 +110,7 @@ Open items before submitting:
   - Sensitivity to the rotation rate of the tracker (60 and 30 degrees per hour).
   - Wording: historical mean-retention constraint instead of strict floor; margin and conditions of the economic difference in the abstract.
 - Authors: Quang-Vinh Dang (British University Vietnam; submitting author; ORCID 0000-0002-3877-8024), Dat Le (Ho Chi Minh City University of Economics and Finance; corresponding author; ORCID 0009-0005-5038-8570), Minh Ngoc Dinh (Millennia Education; ORCID 0000-0003-4026-6068).
-- Open items before submitting:
+- Items open when the package was prepared (outcome not recorded here unless marked DONE):
   - CRediT roles of Dat Le and Minh Ngoc Dinh (discussion of ideas, literature review, review of the manuscript): Conceptualization, Investigation, Writing - review & editing; both should confirm them.
   - Confirm with both co-authors: competing interests, funding, the statement on generative AI, approval of the final version.
   - DONE: the maize article (Sanchez et al. 2026) was checked in its preprint (10.2139/ssrn.5039911): yields, planting and harvest dates, hybrid, ground coverage and shading below the contiguous modules agree with the data used. The preprint gives 0-20% for the checkerboard modules where the extraction tables give a mean of 12%; both ends were run and the conclusions do not change. The published version (10.1038/s44264-026-00141-0) has not been read.
