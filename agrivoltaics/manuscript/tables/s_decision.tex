@@ -1,0 +1,36 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Classification of the 20 measurements as at or above a threshold of retention. `Predicted above': the model gives at least the threshold. False-safe share: measured below among those predicted above (--: none predicted above).}\label{tab:s-decision}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{2}{c}{Predicted above} & \multicolumn{2}{c}{Predicted below} & & & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Predictor & Measured above & Measured below & Measured above & Measured below & False-safe share & Sensitivity & Specificity & Balanced accuracy\\
+\midrule
+\multicolumn{9}{l}{\emph{Threshold 0.80: 15 of 20 measurements at or above it}}\\
+Proportional loss & 9 & 1 & 6 & 4 & 0.10 & 0.60 & 0.80 & 0.70\\
+Simulator, main response & 10 & 0 & 5 & 5 & 0.00 & 0.67 & 1.00 & 0.83\\
+Simulator, calibrated & 10 & 0 & 5 & 5 & 0.00 & 0.67 & 1.00 & 0.83\\
+Ensemble E2, mean & 12 & 3 & 3 & 2 & 0.20 & 0.80 & 0.40 & 0.60\\
+Ensemble E3, mean & 12 & 3 & 3 & 2 & 0.20 & 0.80 & 0.40 & 0.60\\
+\multicolumn{9}{l}{\emph{Threshold 0.85: 15 of 20 measurements at or above it}}\\
+Proportional loss & 5 & 0 & 10 & 5 & 0.00 & 0.33 & 1.00 & 0.67\\
+Simulator, main response & 8 & 0 & 7 & 5 & 0.00 & 0.53 & 1.00 & 0.77\\
+Simulator, calibrated & 9 & 0 & 6 & 5 & 0.00 & 0.60 & 1.00 & 0.80\\
+Ensemble E2, mean & 11 & 3 & 4 & 2 & 0.21 & 0.73 & 0.40 & 0.57\\
+Ensemble E3, mean & 12 & 3 & 3 & 2 & 0.20 & 0.80 & 0.40 & 0.60\\
+\multicolumn{9}{l}{\emph{Threshold 0.90: 10 of 20 measurements at or above it}}\\
+Proportional loss & 1 & 0 & 9 & 10 & 0.00 & 0.10 & 1.00 & 0.55\\
+Simulator, main response & 1 & 4 & 9 & 6 & 0.80 & 0.10 & 0.60 & 0.35\\
+Simulator, calibrated & 2 & 4 & 8 & 6 & 0.67 & 0.20 & 0.60 & 0.40\\
+Ensemble E2, mean & 6 & 4 & 4 & 6 & 0.40 & 0.60 & 0.60 & 0.60\\
+Ensemble E3, mean & 7 & 6 & 3 & 4 & 0.46 & 0.70 & 0.40 & 0.55\\
+\multicolumn{9}{l}{\emph{Threshold 0.95: 9 of 20 measurements at or above it}}\\
+Proportional loss & 0 & 0 & 9 & 11 & -- & 0.00 & 1.00 & 0.50\\
+Simulator, main response & 1 & 3 & 8 & 8 & 0.75 & 0.11 & 0.73 & 0.42\\
+Simulator, calibrated & 1 & 3 & 8 & 8 & 0.75 & 0.11 & 0.73 & 0.42\\
+Ensemble E2, mean & 4 & 4 & 5 & 7 & 0.50 & 0.44 & 0.64 & 0.54\\
+Ensemble E3, mean & 4 & 4 & 5 & 7 & 0.50 & 0.44 & 0.64 & 0.54\\
+\bottomrule
+\end{tabular}}
+\end{table}

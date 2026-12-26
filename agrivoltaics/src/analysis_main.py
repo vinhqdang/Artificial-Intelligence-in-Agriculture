@@ -9,7 +9,7 @@ from components import CROPS
 from analysis import region
 
 pd.set_option("display.width", 230); pd.set_option("display.max_columns", 40)
-RULES = ["Standard tracking", "Seasonal, extended window", "Seasonal, calendar maturity", "Seasonal, simulated maturity", "Stress rule", "Light-budget rule",
+RULES = ["Standard tracking", "Seasonal, extended window", "Seasonal, calendar maturity", "Seasonal, simulated maturity", "Stress rule", "Light-budget rule", "Light-budget rule with memory",
          "Phenology rule", "Tuned window", "CMA-ES schedule", "Crop-specific window"]
 ALL = RULES + ["SALS"]; CW = "Crop-specific window"; CORE = ["Phenology rule", "CMA-ES schedule", CW, "SALS"]
 AREA = pd.read_csv(f"{Q.ROOT}/data/phys_area_by_crop.csv", index_col=0).iloc[:, 0]
@@ -41,7 +41,7 @@ def order(t, names=ALL):
 
 
 PAIRS = [("SALS", "Crop-specific window"), ("Crop-specific window", "CMA-ES schedule"), ("Crop-specific window", "Phenology rule"), ("SALS", "CMA-ES schedule"), ("SALS", "Tuned window"), ("SALS", "Phenology rule"), ("CMA-ES schedule", "Phenology rule"), ("CMA-ES schedule", "Tuned window"),
-         ("Tuned window", "Phenology rule"), ("Light-budget rule", "Tuned window"), ("CMA-ES schedule", "Light-budget rule"), ("SALS", "Seasonal, simulated maturity"), ("CMA-ES schedule", "Seasonal, simulated maturity"),
+         ("Tuned window", "Phenology rule"), ("Light-budget rule", "Tuned window"), ("Light-budget rule with memory", "Tuned window"), ("SALS", "Light-budget rule with memory"), ("CMA-ES schedule", "Light-budget rule"), ("SALS", "Seasonal, simulated maturity"), ("CMA-ES schedule", "Seasonal, simulated maturity"),
          ("CMA-ES schedule", "Seasonal, calendar maturity"), ("CMA-ES schedule", "Seasonal, extended window"), ("Phenology rule", "Seasonal, simulated maturity"),
          ("Phenology rule", "Standard tracking"), ("CMA-ES schedule", "Standard tracking"), ("SALS", "Standard tracking")]
 

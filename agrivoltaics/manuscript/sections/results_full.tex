@@ -1,7 +1,7 @@
 \section{Supplementary results}\label{sec:supp-results}
 
 \subsection{Comparison of the controllers}\label{sec:s-main}
-Table~\ref{tab:s-tuned} lists the tuned schedules. The three CMA-ES searches of a split differ in their starting point; two of them end at almost the same schedule and the third, which starts at a random point, ends at a worse one in every split. The best of the three on the training seasons is used, whereas SALS enters the comparison with the mean of its three networks. This favours the schedule slightly. The light-budget rule chose the highest target of the grid (60\,MJ\,m$^{-2}$\,d$^{-1}$, more than any day offers) for every crop and split and is therefore identical to the tuned window.
+Table~\ref{tab:s-tuned} lists the tuned schedules. The three CMA-ES searches of a split differ in their starting point; two of them end at almost the same schedule and the third, which starts at a random point, ends at a worse one in every split. The best of the three on the training seasons is used, whereas SALS enters the comparison with the mean of its three networks. This favours the schedule slightly. The light-budget rule chose the highest target of the grid (60\,MJ\,m$^{-2}$\,d$^{-1}$, more than any day offers) for every crop and split and is therefore identical to the tuned window. With memory, a lower target was chosen for two crops in split~0 and split~2 and for one in split~1, always 22 or 25\,MJ\,m$^{-2}$\,d$^{-1}$ with $\lambda=0.2$; on the training seasons this raised the objective by at most 0.009, and on the test seasons the gain was lost (Table~\ref{tab:r-main} of the main text).
 
 \input{tables/s_tuned}
 
@@ -18,7 +18,7 @@ The step of the density grid changes the level of the results and not the differ
 \input{tables/s_resolution}
 
 \subsection{Climate, floor and other settings}\label{sec:s-settings}
-Tables~\ref{tab:s-climates} and~\ref{tab:s-settings} repeat the comparison for other climates and settings; the crop-specific window, which was added later, was not included. The advantage of SALS over the CMA-ES schedule lies between 0.004 and 0.020 and grows with the accepted yield loss and the rotation limit. The stress rule does not gain under warming: its LER stays at 1.21 while that of the other rules rises. Forecast errors up to three times the assumed size change nothing, which shows that SALS makes little use of the forecasts. The ablation agrees: a network without soil-water, aridity and forecast inputs, and one trained on the baseline climate only, reach the same LER (Table~\ref{tab:s-ablation}; one split and one training seed). Calibrating the crop to the calendar with all seasons instead of those up to 2014 has no effect. The rows for forecast errors and rotation limits use one training seed of SALS.
+Tables~\ref{tab:s-climates} and~\ref{tab:s-settings} repeat the comparison for other climates and settings. @@CWSET@@ The advantage of SALS over the CMA-ES schedule lies between 0.004 and 0.020 and grows with the accepted yield loss and the rotation limit. The stress rule does not gain under warming: its LER stays at 1.21 while that of the other rules rises. Forecast errors up to three times the assumed size change nothing, which shows that SALS makes little use of the forecasts. In the ablation a network without soil-water, aridity and forecast inputs, and one trained on the baseline climate only, reach the same LER (Table~\ref{tab:s-ablation}). This rests on one split and one training seed and is too little to conclude that adaptation to weather has no value. Calibrating the crop to the calendar with all seasons instead of those up to 2014 has no effect. The rows for forecast errors and rotation limits use one training seed of SALS.
 
 Seasons with an open-field yield below 0.2\,t\,ha$^{-1}$ are left out of retention, because a ratio to a yield near zero has no meaning. In the baseline climate this concerns 30 test seasons, of wheat, rice and potato, and no pair loses all its test seasons; under warming of 1.5, 2 and 3\,\textdegree C one, two and three rice pairs do and drop out (Table~\ref{tab:s-failures}). Thresholds from 0.05 to 1\,t\,ha$^{-1}$ change the differences between controllers by less than 0.005.
 
@@ -41,6 +41,10 @@ Table~\ref{tab:s-inrange} compares the four fixed responses with the range of th
 
 \input{tables/s_inrange}
 
+Table~\ref{tab:s-protocols} gives the difference between SALS and the two schedules for every response and for the ways of setting the density that the main text describes.
+
+\input{tables/s_protocols}
+
 \subsection{Electricity model}\label{sec:shade}
 We compared the plane-of-array irradiance with pvlib \citep{holmgren2018} (infinite sheds, isotropic sky, backtracking, the same hourly irradiance and sun position, 12 sites, all year). The simulated irradiance is 0.4\% above pvlib at $g=0.05$ and 0.7, 1.4, 2.1, 2.6 and 3.0\% above it at $g=0.1$, 0.2, 0.3, 0.4 and 0.5. The loss relative to a sparse array is therefore underestimated: 2.8\% instead of 4.4\% at $g=0.3$ and 6.3\% instead of 8.7\% at $g=0.5$. Table~\ref{tab:s-pvbias} shows the LER after a correction by the ratio of the two models and, as a sensitivity, by its square. The LER rises because the dense reference plant is corrected more than the arrays. The ratio was obtained for backtracking and is assumed to hold for light sharing. The bias of $-4.9$\% against PVGIS was not corrected.
 
@@ -50,6 +54,10 @@ We compared the plane-of-array irradiance with pvlib \citep{holmgren2018} (infin
 A network trained on the 12 responses of E2 instead of the main response is worse than SALS on average, also under the responses on which it was trained, and no better than the CMA-ES schedule (Table~\ref{tab:s-ensemblecontrol}). It had the same number of training steps, so that this may reflect too little training.
 
 \input{tables/s_ensemblecontrol}
+
+Table~\ref{tab:s-belief} compares the design for the mean prediction of an ensemble with the design for its mean parameters. The density differs for 20 to 25\% of the cases, by 0.001 on average and by at most 0.01, and the shares of pairs at the floor by less than 1 point.
+
+\input{tables/s_belief}
 
 Table~\ref{tab:s-designcrop} gives the design rules by crop. One margin for all crops does not give the same protection to each: inside the ensemble a floor of 0.92 keeps between 73\% (soybean) and 92\% (rice) of the pairs. Under the fixed responses soybean, for which they lie inside the range of the ensemble, is protected best.
 
@@ -62,10 +70,11 @@ Table~\ref{tab:s-conformal} gives the conformal margins by split and calibration
 \input{tables/s_network}
 
 \subsection{Costs, warming and scale}\label{sec:s-cost}
-All values follow from the assumed parameters of Table~\ref{tab:costparams}. The annual cost of the installed modules is 15 to 39\,kUSD per hectare and the lost crop revenue about 0.3\,kUSD (Table~\ref{tab:s-cost}), so that the result is decided by the cost and the use of the modules and not by the crop. Standard tracking uses its few modules best and has the lowest break-even price of the agrivoltaic options; light sharing installs more modules and uses each of them less. At 60\,USD\,MWh$^{-1}$ only standard tracking pays, and at 90 the CMA-ES schedule and SALS earn more. The module cost can reverse this order (Table~\ref{tab:s-costsens}): at 1.5\,USD\,Wp$^{-1}$ standard tracking is the best of the agrivoltaic options. A conventional plant is more profitable per hectare than every agrivoltaic option, also with equal capital cost. The assumed capital costs of 0.75 and 1.0\,USD\,Wp$^{-1}$ are in line with a levelised cost of electricity 38\% higher for agrivoltaics in a techno-economic study \citep{schindele2020}.
+All values follow from the assumed parameters of Table~\ref{tab:costparams}. The annual cost of the installed modules is 15 to 39\,kUSD per hectare and the lost crop revenue about 0.3\,kUSD (Table~\ref{tab:s-cost}), so that the result is decided by the cost and the use of the modules and not by the crop. Standard tracking uses its few modules best and has the lowest break-even price of the agrivoltaic options; light sharing installs more modules and uses each of them less. At 60\,USD\,MWh$^{-1}$ only standard tracking pays, and at 90 the optimised schedules and SALS earn more. Table~\ref{tab:s-costpaired} gives paired differences. The advantage of SALS over the crop-specific window hardly depends on the price of electricity, because it comes from fewer modules and not from more electricity. The module cost can reverse this order (Table~\ref{tab:s-costsens}): at 1.5\,USD\,Wp$^{-1}$ standard tracking is the best of the agrivoltaic options. A conventional plant is more profitable per hectare than every agrivoltaic option, also with equal capital cost. The assumed capital costs of 0.75 and 1.0\,USD\,Wp$^{-1}$ are in line with a levelised cost of electricity 38\% higher for agrivoltaics in a techno-economic study \citep{schindele2020}.
 
 \input{tables/costparams}
 \input{tables/s_cost}
+\input{tables/s_costpaired}
 \input{tables/s_costsens}
 
 \emph{Warming.} Table~\ref{tab:s-warming} gives the yields. Warming shortens the season of a cultivar that is kept, which lowers the yield of maize and rice in the model, whereas the simulated yield of wheat and potato rises; this includes the effect of higher CO$_2$. The share of the open-field yield that is kept under the arrays changes by less than 0.01, except for rice, where it falls from 0.900 to 0.884 at $+3$\,\textdegree C.

@@ -4,7 +4,7 @@ import os, sys, json
 import numpy as np, pandas as pd
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); RES = os.environ.get("AV_RES", f"{ROOT}/results"); TAB = os.environ.get("AV_TAB", f"{ROOT}/manuscript/tables")
 rd = lambda n: pd.read_csv(f"{RES}/{n}.csv"); T = {}
-ORDER = ["Standard tracking", "Seasonal, extended window", "Seasonal, calendar maturity", "Seasonal, simulated maturity", "Stress rule", "Light-budget rule", "Phenology rule", "Tuned window", "CMA-ES schedule", "Crop-specific window", "SALS"]
+ORDER = ["Standard tracking", "Seasonal, extended window", "Seasonal, calendar maturity", "Seasonal, simulated maturity", "Stress rule", "Light-budget rule", "Light-budget rule with memory", "Phenology rule", "Tuned window", "CMA-ES schedule", "Crop-specific window", "SALS"]
 FOUR = ["Standard tracking", "Phenology rule", "CMA-ES schedule", "SALS"]; CW = "Crop-specific window"; FIVE = FOUR[:3] + [CW, "SALS"]; SC = {"baseline": "Baseline", "+1.5C": r"$+1.5$\,\textdegree C", "+2C": r"$+2$\,\textdegree C", "+3C": r"$+3$\,\textdegree C"}
 
 
@@ -285,6 +285,7 @@ def s_tuned():
         for s in (1, 2, 3): j = json.load(open(f"{b}{s}.json")); rows.append(["", f"CMA-ES run {s}" + (" (used)" if s == best else ""), *[f(v, 3) for v in j["params"]], f(j["e_at_floor"], 4)])
         j = json.load(open(f"{RES}/crop_window_split{sp}.json")); rows += [["", f"Crop-specific window, {c}", f(j["a"][i], 3), f(j["b"][i], 3), "--", "--", "1", f(j["e_at_floor"][i], 4)] for i, c in enumerate(("wheat", "rice", "maize", "soybean", "potato"))]
         j = json.load(open(f"{RES}/budget_tuning_split{sp}.json")); rows.append(["", "Light-budget rule: targets " + ", ".join(f"{t:g}" for t in j["target"]), f(j["window"][0], 3), f(j["window"][1], 3), *["--"] * 4])
+        j = json.load(open(f"{RES}/cumulative_tuning_split{sp}.json")); rows.append(["", "With memory: targets " + ", ".join(f"{t:g}" for t in j["target"]) + r"; $\lambda$ " + ", ".join(f"{t:g}" for t in j["lam"]), f(j["window"][0], 3), f(j["window"][1], 3), *["--"] * 4])
     put("s_tuned", "Tuned schedules by split. Start and end as shares of the thermal requirement; $e$ at the floor is the objective on the training seasons; it is not comparable between rules, because their samples of training seasons differ (500, 300 and 200 for each crop). Light-budget targets (MJ\\,m$^{-2}$\\,d$^{-1}$) in the order wheat, rice, maize, soybean, potato.", "tab:s-tuned", "llcccccc", "Split & Rule & Start & End & Ramp in & Ramp out & Level & $e$ at the floor", rows)
 
 

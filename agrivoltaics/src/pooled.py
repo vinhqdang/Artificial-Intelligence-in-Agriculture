@@ -37,6 +37,8 @@ def spec(kind, split):
         d = pd.read_csv(f"{RES}/phenology_tuning{b}.csv"); r = d.loc[d.e_at_floor.idxmax()]; return f"window:{r.a:g},{r.b:g}"
     if kind == "budget":
         d = json.load(open(f"{RES}/budget_tuning_split{split}.json")); return "budget:" + ",".join(f"{x:g}" for x in d["window"] + d["target"])
+    if kind == "cumbudget":
+        d = json.load(open(f"{RES}/cumulative_tuning_split{split}.json")); return "cumbudget:" + ",".join(f"{x:g}" for x in d["window"] + d["target"] + d["lam"])
     if kind == "cropwindow":
         d = json.load(open(f"{RES}/crop_window_split{split}.json")); return "cropwindow:" + ",".join(f"{x:g}" for x in d["a"] + d["b"])
     return kind
@@ -113,7 +115,7 @@ def controllers(which, seeds=(0, 1, 2)):
     """Yields (label, split, component name, split tag of the file) for the labels in `which`."""
     U = {"Standard tracking": "static", "Seasonal, extended window": "seasonal", "Seasonal, calendar maturity": "seasonal_calendar",
          "Seasonal, simulated maturity": "seasonal_physio", "Stress rule": "stress", "Phenology rule": "phenology"}
-    T = {"Tuned window": "window", "CMA-ES schedule": "ramp", "Light-budget rule": "budget", "Crop-specific window": "cropwindow"}
+    T = {"Tuned window": "window", "CMA-ES schedule": "ramp", "Light-budget rule": "budget", "Light-budget rule with memory": "cumbudget", "Crop-specific window": "cropwindow"}
     for m in which:
         for sp in SPLITS:
             if m in U: yield m, sp, U[m], "u"

@@ -1,0 +1,36 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Two ways of designing for the mean of an ensemble with the CMA-ES schedule: with the mean of the retention predicted by the members (used in the main text) and with the retention predicted for the mean parameters.}\label{tab:s-belief}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Mean of the predictions} & \multicolumn{2}{c}{Mean parameters}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Design floor & At floor (\%) & LER & At floor (\%) & LER\\
+\midrule
+\multicolumn{5}{l}{\emph{Truth: member of E2}}\\
+Floor 0.90 & 57.0 & 1.590 & 56.6 & 1.591\\
+Floor 0.92 & 84.2 & 1.525 & 83.6 & 1.527\\
+Floor 0.94 & 95.6 & 1.447 & 95.6 & 1.449\\
+Floor 0.96 & 98.8 & 1.352 & 98.8 & 1.354\\
+Floor 0.98 & 99.2 & 1.225 & 99.2 & 1.226\\
+\multicolumn{5}{l}{\emph{Truth: fixed response, belief E2}}\\
+Floor 0.90 & 28.5 & 1.522 & 28.5 & 1.524\\
+Floor 0.92 & 35.8 & 1.463 & 35.6 & 1.465\\
+Floor 0.94 & 47.1 & 1.392 & 46.6 & 1.394\\
+Floor 0.96 & 68.8 & 1.306 & 68.1 & 1.308\\
+Floor 0.98 & 89.6 & 1.195 & 89.3 & 1.196\\
+\multicolumn{5}{l}{\emph{Truth: member of E3}}\\
+Floor 0.90 & 60.7 & 1.633 & 60.5 & 1.634\\
+Floor 0.92 & 75.6 & 1.576 & 75.5 & 1.577\\
+Floor 0.94 & 89.4 & 1.505 & 89.0 & 1.507\\
+Floor 0.96 & 95.7 & 1.417 & 95.6 & 1.419\\
+Floor 0.98 & 98.4 & 1.294 & 98.4 & 1.295\\
+\multicolumn{5}{l}{\emph{Truth: fixed response, belief E3}}\\
+Floor 0.90 & 22.0 & 1.551 & 21.8 & 1.552\\
+Floor 0.92 & 33.3 & 1.499 & 33.2 & 1.501\\
+Floor 0.94 & 49.0 & 1.436 & 48.7 & 1.438\\
+Floor 0.96 & 60.8 & 1.359 & 60.7 & 1.361\\
+Floor 0.98 & 78.4 & 1.252 & 78.0 & 1.253\\
+\bottomrule
+\end{tabular}}
+\end{table}

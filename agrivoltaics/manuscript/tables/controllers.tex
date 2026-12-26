@@ -12,6 +12,7 @@ Seasonal, simulated maturity & sowing to TT $=1$ & --\\
 Stress rule & except on days with forecast heat or dry soil & --\\
 Phenology rule & $0.05<\mathrm{TT}<1$ & --\\
 Light-budget rule & in the tuned window, as far as a daily light target needs & 2 + 1 target per crop\\
+Light-budget rule with memory & the same, with the unmet light carried over to the next day & 2 + 1 target and 1 weight per crop\\
 Tuned window & $a<\mathrm{TT}<b$ & 2 parameters, grid search\\
 Crop-specific window & $a_c<\mathrm{TT}<b_c$ for each crop $c$ & 2 parameters per crop, grid search\\
 CMA-ES schedule & ramp up, level, ramp down in TT & 5 parameters, CMA-ES\\
