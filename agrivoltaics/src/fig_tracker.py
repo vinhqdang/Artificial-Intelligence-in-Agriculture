@@ -26,7 +26,7 @@ fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(f"{M}/figures/tracker_trials
 
 COL = ["shade", "observed", "proportional", "conservative", "calibrated", "E2_mean", "E3_mean"]
 S = [r"\begin{table}[p]", r"\centering\footnotesize",
-     r"\caption{Field trials under trackers: all comparisons (one treatment in one season; durum wheat: mean over the seasons 2022 and 2023, no value for a single season). Full and Half: below contiguous modules (shading 0.20--0.25, the middle is used) and below modules in a checkerboard pattern (0.12). ST, ST1: standard array; EX, ST2: extended or enlarged modules; AT: anti-tracking in May; AV1--AV4: zones of one plant. E2 and E3: mean (range) of the 12 members.}\label{tab:suptracker}",
+     r"\caption{Field trials under trackers: all comparisons (one treatment in one season; durum wheat: mean over the seasons 2022 and 2023, no value for a single season). Full and Half: below contiguous modules (shading 0.20--0.25, the middle is used) and below modules in a checkerboard pattern (0.12, reported range 0--0.20). ST, ST1: standard array; EX, ST2: extended or enlarged modules; AT: anti-tracking in May; AV1--AV4: zones of one plant. E2 and E3: mean (range) of the 12 members.}\label{tab:suptracker}",
      r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lllccccccc}", r"\toprule",
      r"Crop & Season & Treatment & Shading & Measured & Proportional & Simulator & Calibrated & E2 & E3\\", r"\midrule"]
 for _, r in o.iterrows():

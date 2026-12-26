@@ -1,0 +1,4 @@
+half_shade,rmse_simulator,rmse_proportional,bias_simulator,bias_maize,called_safe,unsafe_among_safe
+0.0,0.1486,0.143,-0.0794,0.0114,6,4
+0.12,0.1475,0.1399,-0.0896,-0.0141,5,4
+0.2,0.1499,0.1489,-0.0981,-0.0353,5,4

@@ -1,12 +1,12 @@
 trial,crop,lat,lon,year,config,axis,gcr,shade,shade_lo,shade_hi,shade_source,metric,mean_av,mean_open,unit,sow_doy,mat_doy,season_dates,dates_source,irrigated,doi,note
-Purdue,maize,40.48,-86.99,2019,Full,single,0.18,0.225,0.20,0.25,reported for the treatment,grain,8393,8293,kg/ha,158,305,,"article, quoted",0,10.1038/s44264-026-00141-0,different cultivar
-Purdue,maize,40.48,-86.99,2019,Half,single,0.18,0.12,,,reported for the treatment,grain,8070,8293,kg/ha,158,305,,"article, quoted",0,10.1038/s44264-026-00141-0,different cultivar
+Purdue,maize,40.48,-86.99,2019,Full,single,0.18,0.225,0.20,0.25,reported for the treatment,grain,8393,8293,kg/ha,158,305,,article (preprint),0,10.1038/s44264-026-00141-0,different cultivar
+Purdue,maize,40.48,-86.99,2019,Half,single,0.18,0.12,0.00,0.20,reported for the treatment,grain,8070,8293,kg/ha,158,305,,article (preprint),0,10.1038/s44264-026-00141-0,different cultivar
 Purdue,maize,40.48,-86.99,2020,Full,single,0.18,0.225,0.20,0.25,reported for the treatment,grain,12483,14053,kg/ha,118,281,,article (Gupta et al.),0,10.1038/s44264-026-00141-0,
-Purdue,maize,40.48,-86.99,2020,Half,single,0.18,0.12,,,reported for the treatment,grain,12162,14053,kg/ha,118,281,,article (Gupta et al.),0,10.1038/s44264-026-00141-0,
-Purdue,maize,40.48,-86.99,2021,Full,single,0.18,0.225,0.20,0.25,reported for the treatment,grain,9229,9408,kg/ha,144,293,,"article, quoted",0,10.1038/s44264-026-00141-0,
-Purdue,maize,40.48,-86.99,2021,Half,single,0.18,0.12,,,reported for the treatment,grain,9094,9408,kg/ha,144,293,,"article, quoted",0,10.1038/s44264-026-00141-0,
-Purdue,maize,40.48,-86.99,2022,Full,single,0.18,0.225,0.20,0.25,reported for the treatment,grain,14791,16447,kg/ha,150,294,,"article, quoted",0,10.1038/s44264-026-00141-0,
-Purdue,maize,40.48,-86.99,2022,Half,single,0.18,0.12,,,reported for the treatment,grain,14491,16447,kg/ha,150,294,,"article, quoted",0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2020,Half,single,0.18,0.12,0.00,0.20,reported for the treatment,grain,12162,14053,kg/ha,118,281,,article (Gupta et al.),0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2021,Full,single,0.18,0.225,0.20,0.25,reported for the treatment,grain,9229,9408,kg/ha,144,293,,article (preprint),0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2021,Half,single,0.18,0.12,0.00,0.20,reported for the treatment,grain,9094,9408,kg/ha,144,293,,article (preprint),0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2022,Full,single,0.18,0.225,0.20,0.25,reported for the treatment,grain,14791,16447,kg/ha,150,294,,article (preprint),0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2022,Half,single,0.18,0.12,0.00,0.20,reported for the treatment,grain,14491,16447,kg/ha,150,294,,article (preprint),0,10.1038/s44264-026-00141-0,
 Mantova,wheat,45.0944,10.7917,2022,ST,dual,0.13,0.174,,,PAR sensor,biomass,8.1,8.3,t DM/ha,293,139,2022:40-147;2023:293-139,article,0,10.1007/s10457-024-00979-8,whole-crop durum wheat; mean of 2022 and 2023
 Mantova,wheat,45.0944,10.7917,2022,EX,dual,0.41,0.419,,,PAR sensor,biomass,6.4,8.3,t DM/ha,293,139,2022:40-147;2023:293-139,article,0,10.1007/s10457-024-00979-8,whole-crop durum wheat; mean of 2022 and 2023
 Mantova,potato,45.1167,10.7833,2021,ST1,dual,0.135,0.20,,,modelled by authors,tuber,38.9,51.5,t/ha,88,210,,article,1,10.1016/j.atech.2026.101989,marketable yield

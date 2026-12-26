@@ -104,7 +104,7 @@ Open items before submitting:
   - Sensitivity to the rotation rate of the tracker (60 and 30 degrees per hour).
   - Wording: historical mean-retention constraint instead of strict floor; margin and conditions of the economic difference in the abstract.
 - Open items before submitting:
-  - PENDING (Springer Nature platform is down worldwide): one article, maize, Sanchez et al. 2026 (10.1038/s44264-026-00141-0; preprint 10.2139/ssrn.5039911). Check in it the planting and harvest dates of 2019, 2021 and 2022, the shading of the two layouts and the note on the cultivar, which are taken from the reviewer report. The durum wheat (Dal Pra et al. 2024, repository copy of the University of Florence), potato (Colauzzi et al. 2026) and soybean articles have been checked.
+  - DONE: the maize article (Sanchez et al. 2026) was checked in its preprint (10.2139/ssrn.5039911): yields, planting and harvest dates, hybrid, ground coverage and shading below the contiguous modules agree with the data used. The preprint gives 0-20% for the checkerboard modules where the extraction tables give a mean of 12%; both ends were run and the conclusions do not change. The published version (10.1038/s44264-026-00141-0) has not been read.
   - Declaration of generative AI use: added before the reference list (support for coding and writing). The template of the guide has a field for the name of the tool; no name is given.
   - Full postal address of the affiliation on the title page.
   - Article publishing charge: check the amount and the funding.

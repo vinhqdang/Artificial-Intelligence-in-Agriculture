@@ -20,7 +20,7 @@ Main result: sharing light according to crop phenology raises the land-equivalen
 | `REPLICATION_PROTOCOL_2020_2024.md`, `src/recent_seasons.py`, `src/analysis_replication.py` | protocol, weather and analysis of the replication on the seasons 2020-2024 with everything frozen |
 | `src/analysis_response.py` | ranking under other responses (density designed again, frozen, or one array for both; four equivalence margins; trade-off on one array), design margins, conformal calibration, design network |
 | `src/analysis_secondary.py`, `src/deployment.py` | costs, warming, settings, ablations, resolution, scale; site-informed counterfactual simulations at the trial locations |
-| `src/validate_pv*.py`, `src/analysis_pvbias.py`, `src/validate_tracker.py`, `src/analysis_tracker_decision.py` | comparison with PVGIS and pvlib; field trials under trackers |
+| `src/validate_pv*.py`, `src/analysis_pvbias.py`, `src/validate_tracker.py`, `src/analysis_tracker_decision.py`, `src/analysis_tracker_shading.py` | comparison with PVGIS and pvlib; field trials under trackers |
 | `src/make_tables.py`, `src/figures_revision.py`, `src/fig_*.py` | tables and figures of the manuscript |
 | `run_revision_training.sh`, `run_revision_eval.sh` | training, tuning and evaluation queues of the current version |
 | `data/` | sites, shade-response ensembles, tracker trials with sources |
@@ -40,7 +40,7 @@ for s in 0 1 2; do python src/tune_crop_window.py $s; python src/tune_cumulative
 python src/recent_seasons.py all
 bash run_revision_eval.sh
 python src/analysis_main.py && python src/analysis_response.py && python src/analysis_secondary.py && python src/analysis_replication.py
-python src/validate_tracker.py && python src/analysis_tracker_decision.py && python src/deployment.py
+python src/validate_tracker.py && python src/analysis_tracker_decision.py && python src/analysis_tracker_shading.py && python src/deployment.py
 python src/figures_revision.py && python src/fig_tracker.py && python src/make_tables.py && bash manuscript/build.sh
 ```
 
