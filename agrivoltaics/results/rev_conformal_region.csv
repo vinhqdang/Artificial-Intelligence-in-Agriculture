@@ -1,15 +1,15 @@
 region,alpha,margin,calibration_pairs,test_pairs,compliance
 Africa & Middle East,0.1,0.93,196,26,88.78205128205128
 Africa & Middle East,0.2,0.92,196,26,80.28846153846155
-Central & E. Asia (north),0.1,0.93,184,38,93.42105263157893
-Central & E. Asia (north),0.2,0.92,184,38,87.5
+Central & E. Asia (north),0.1,0.935,184,38,94.95614035087716
+Central & E. Asia (north),0.2,0.925,184,38,90.5701754385965
 E. & SE Asia (south),0.1,0.935,179,43,98.25581395348836
-E. & SE Asia (south),0.2,0.92,179,43,91.66666666666664
+E. & SE Asia (south),0.2,0.925,179,43,94.96124031007749
 Europe & W. Asia,0.1,0.935,195,27,99.07407407407408
-Europe & W. Asia,0.2,0.92,195,27,88.27160493827161
-Latin America & Oceania,0.1,0.93,202,20,73.125
-Latin America & Oceania,0.2,0.92,202,20,62.083333333333336
-North America,0.1,0.93,195,27,89.81481481481481
+Europe & W. Asia,0.2,0.925,195,27,92.23251028806587
+Latin America & Oceania,0.1,0.935,202,20,80.83333333333333
+Latin America & Oceania,0.2,0.925,202,20,68.125
+North America,0.1,0.935,195,27,93.51851851851852
 North America,0.2,0.92,195,27,81.01851851851852
-South Asia,0.1,0.93,181,41,91.0569105691057
+South Asia,0.1,0.935,181,41,93.29268292682927
 South Asia,0.2,0.92,181,41,82.72357723577235

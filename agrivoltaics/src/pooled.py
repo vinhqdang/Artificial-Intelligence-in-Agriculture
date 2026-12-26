@@ -98,14 +98,14 @@ def at(a, g, ix, gs, none):
     return np.where((ix < 0)[:, None] & ~np.isnan(v), none, v)
 
 
-def outcome(truth, ix, gs=FINE):
+def outcome(truth, ix, gs=FINE, floor=RHO):
     """Test-season results of the densities ix under the response of `truth`, one row per site."""
     r, e = at(truth.r, truth.g, ix, gs, 1.0)[:, TE], at(truth.e, truth.g, ix, gs, 0.0)[:, TE]
     y, el = at(truth.y, truth.g, ix, gs, np.nan)[:, TE], at(truth.elec, truth.g, ix, gs, 0.0)[:, TE]
     ok = ~np.isnan(r); y = np.where((ix < 0)[:, None], truth.yo[:, TE], y)
     d = pd.DataFrame(dict(site=truth.sites, g=np.where(ix < 0, 0.0, gs[np.maximum(ix, 0)]), r=mean(r), e=mean(e), elec=mean(np.where(ok, el, np.nan)),
-                          season_ok=mean(np.where(ok, r >= RHO, np.nan)), y=mean(np.where(ok, y, np.nan)), yo=mean(np.where(ok, truth.yo[:, TE], np.nan)), n=ok.sum(1)))
-    d["ler"] = d.r + d.e; d["ok"] = np.where(d.n > 0, d.r >= RHO, np.nan); d["none"] = ix < 0
+                          season_ok=mean(np.where(ok, r >= floor, np.nan)), y=mean(np.where(ok, y, np.nan)), yo=mean(np.where(ok, truth.yo[:, TE], np.nan)), n=ok.sum(1)))
+    d["ler"] = d.r + d.e; d["ok"] = np.where(d.n > 0, d.r >= floor, np.nan); d["none"] = ix < 0
     return d[d.n > 0]
 
 
@@ -133,7 +133,7 @@ def evaluate(which, floor=RHO, gs=FINE, design_kw=None, **kw):
     for m, sp, name, tag in controllers(which):
         t = Grid(tag, name, **kw).restrict(held(sp))
         b = t if design_kw is None else Grid(tag, name, **{**kw, **design_kw}).restrict(held(sp))
-        o = outcome(t, design(b, floor, gs), gs); o["method"], o["split"], o["run"] = m, sp, name; rows.append(o)
+        o = outcome(t, design(b, floor, gs), gs, floor); o["method"], o["split"], o["run"] = m, sp, name; rows.append(o)
     return pd.concat(rows, ignore_index=True)
 
 

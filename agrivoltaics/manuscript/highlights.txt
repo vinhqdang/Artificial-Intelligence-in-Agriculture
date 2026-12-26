@@ -3,4 +3,4 @@ Highlights
 - A neural controller equals a window with two dates per crop (LER 1.31).
 - The neural controller loses if the crop is sensitive to shade later than assumed.
 - In 20 field comparisons the simulator underestimates yield retention by 0.10.
-- Design margins protect only against the shade responses used to calibrate them.
+- Design margins often fail for shade responses not used in their calibration.

@@ -20,6 +20,8 @@ mean_resp = lambda R: (np.mean([r[0] for r in R], 0), np.mean([r[1] for r in R],
 key = lambda r: (tuple(np.round(r[0], 9)), tuple(np.round(r[1], 9)), r[2])
 CW = "Crop-specific window"; CTRL = "CMA-ES schedule"          # controller of the design analyses
 MARGINS = np.round(np.arange(0.90, 0.9901, 0.005), 3)
+# Calibration never sees the test seasons: on the calibration pairs the density is designed from 2001-2009 and judged on 2010-2014, as the test pairs are designed from 2001-2014 and judged on 2015-2019.
+CAL = (Q.YEARS <= 2009, (Q.YEARS >= 2010) & (Q.YEARS <= 2014)); EVAL = (Q.HI, Q.TE)
 
 
 def ranking():
@@ -48,14 +50,14 @@ def ranking():
 
 # ------------------------------------------------------------------------------------------------- design under response uncertainty
 class Unit:
-    """Retention tables of the design controller on the held-out pairs of one split, for any response."""
-    def __init__(self, sp):
-        self.sp, self.name, self.c = sp, Q.spec("ramp", sp), {}
+    """Retention tables of the design controller on the held-out pairs of one split, for any response. years: masks of the design and of the judged seasons."""
+    def __init__(self, sp, years=EVAL):
+        self.sp, self.name, self.c, self.years = sp, Q.spec("ramp", sp), {}, years
     def __call__(self, r):
         k = key(r)
         if k not in self.c:
             t = Q.Grid(self.sp, self.name, resp=r); self.sites = t.sites
-            self.c[k] = (Q.mean(Q.fine(t.r[:, Q.HI], t.g)), Q.mean(Q.fine(t.r[:, Q.TE], t.g)), Q.mean(Q.fine((t.r + t.e)[:, Q.TE], t.g)))
+            h, j = self.years; self.c[k] = (Q.mean(Q.fine(t.r[:, h], t.g)), Q.mean(Q.fine(t.r[:, j], t.g)), Q.mean(Q.fine((t.r + t.e)[:, j], t.g)))
         return self.c[k]
 
 
@@ -68,11 +70,11 @@ def result(truth, ix):
     return r, l, np.where(ix < 0, 0.0, FINE[np.maximum(ix, 0)])
 
 
-def units(ens="E2"):
+def units(ens="E2", years=EVAL):
     """One row per (split, pair, true response, design): in-ensemble truths are held-out members, the belief is the mean of the other 11; for the fixed responses it is the mean of all 12."""
     out = []; M = ENS[ens]
     for sp in Q.SPLITS:
-        U = Unit(sp); cases = [("held-out member", str(k), M[k], mean_resp([m for j, m in enumerate(M) if j != k])) for k in range(12)] + [("fixed response", n, r, mean_resp(M)) for n, r in FIXED.items()]
+        U = Unit(sp, years); cases = [("held-out member", str(k), M[k], mean_resp([m for j, m in enumerate(M) if j != k])) for k in range(12)] + [("fixed response", n, r, mean_resp(M)) for n, r in FIXED.items()]
         for kind, name, true, bel in cases:
             T, B = U(true), U(bel)
             for lab, ix in [(f"{d:.3f}", choose(B[0], d)) for d in MARGINS] + [("response known", choose(T[0], RHO))]:
@@ -117,21 +119,28 @@ def crc(L, alpha, env, unit):
     ok = R <= alpha + 1e-12; return (float(L.columns[np.argmax(ok)]) if ok.any() else np.nan), n
 
 
+def monotone(I, years):
+    """Violations of the monotonicity of the loss in the margin, per pair and member, and of the loss averaged over the members."""
+    w = I.pivot_table(index=["split", "site", "truth"], columns="d", values="ok"); up = np.diff(1 - w.values, axis=1) > 0
+    dr = np.minimum(np.diff(I.pivot_table(index=["split", "site", "truth"], columns="d", values="r").values, axis=1), 0)
+    L = I.assign(loss=1 - I.ok).groupby(["split", "site", "d"]).loss.mean().unstack(); upL = np.diff(L.values, axis=1)
+    return [dict(years=years, level="pair x member", units=len(w), units_with_violation=int(up.any(1).sum()), share=up.any(1).mean() * 100, steps_violating=up.mean() * 100, largest_fall_in_retention=-dr.min(), retention_falls=(dr < -1e-4).any(1).mean() * 100),
+            dict(years=years, level="pair (mean over members)", units=len(L), units_with_violation=int((upL > 1e-9).any(1).sum()), share=(upL > 1e-9).any(1).mean() * 100, steps_violating=(upL > 1e-9).mean() * 100, largest_rise_in_loss=upL.max())]
+
+
 def conformal():
     X = pd.read_parquet(f"{RES}/rev_design_units_E2.parquet"); X = X[X.rule != "response known"].copy(); X["d"] = X.rule.astype(float)
     I, O = X[X.kind == "held-out member"], X[X.kind == "fixed response"]
-    # monotonicity of the loss in the margin, per pair and member, and of the pair-level loss
-    w = I.pivot_table(index=["split", "site", "truth"], columns="d", values="ok"); up = np.diff(1 - w.values, axis=1) > 0
-    r = I.pivot_table(index=["split", "site", "truth"], columns="d", values="r").values; dr = np.minimum(np.diff(r, axis=1), 0)
-    L = I.assign(loss=1 - I.ok).groupby(["split", "site", "d"]).loss.mean().unstack(); upL = np.diff(L.values, axis=1)
-    save(pd.DataFrame([dict(level="pair x member", units=len(w), units_with_violation=int(up.any(1).sum()), share=up.any(1).mean() * 100, steps_violating=up.mean() * 100, largest_fall_in_retention=-dr.min(), retention_falls=(dr < -1e-4).any(1).mean() * 100),
-                       dict(level="pair (mean over members)", units=len(L), units_with_violation=int((upL > 1e-9).any(1).sum()), share=(upL > 1e-9).any(1).mean() * 100, steps_violating=(upL > 1e-9).mean() * 100, largest_rise_in_loss=upL.max())]), "conformal_monotone")
+    C0 = units("E2", CAL); C0 = C0[(C0.rule != "response known") & (C0.kind == "held-out member")].copy(); C0["d"] = C0.rule.astype(float)      # calibration losses
+    mono = []
+    for yrs, Z in (("calibration (2010-2014)", C0), ("test (2015-2019)", I)): mono += monotone(Z, yrs)
+    save(pd.DataFrame(mono), "conformal_monotone")
     ev = lambda Z, d: Z[np.isclose(Z.d, d)]; rows, pool = [], []
     held = {s: set(I[I.split == s].site) for s in Q.SPLITS}; loss = lambda Z: Z.assign(loss=1 - Z.ok).groupby(["site", "d"]).loss.mean().unstack()
     for env, unit in ((False, "pair"), (True, "pair"), (True, "block")):
         for alpha in (0.10, 0.15, 0.20):
             for te in Q.SPLITS:
-                cal = loss(I[(I.split != te) & ~I.site.isin(held[te])]); d, n = crc(cal, alpha, env, Q.blocks(cal.index.values, 10 if unit == "block" else 0))
+                cal = loss(C0[(C0.split != te) & ~C0.site.isin(held[te])]); d, n = crc(cal, alpha, env, Q.blocks(cal.index.values, 10 if unit == "block" else 0))
                 for kind, Z in (("held-out member", I[I.split == te]), ("fixed response", O[O.split == te])):
                     if np.isnan(d): continue
                     z = ev(Z, d); rows.append(dict(envelope=env, unit=unit, alpha=alpha, test_split=te, margin=d, n=n, kind=kind, compliance=z.groupby("site").ok.mean().mean() * 100)); pool.append(z.assign(envelope=env, unit=unit, alpha=alpha))
@@ -140,10 +149,10 @@ def conformal():
     P["rule"] = "conformal"; save(summary(P, ["kind", "envelope", "unit", "alpha"]), "conformal"); save(summary(P[(P.envelope == "True") & (P.unit == "pair")], ["kind", "alpha", "crop"]), "conformal_crop")
     # leave one region out: every pair once (first split in which it is held out), calibrated on the other regions
     reg = pd.Series([region(a, b) for a, b in zip(SITES.lat, SITES.lon)]).replace({"Oceania": "Latin America & Oceania"}); rows = []
-    F = I.groupby(["site", "d", "truth", "split"]).ok.mean().groupby(["site", "d"]).mean(); LL = (1 - F).unstack(); G = reg.loc[LL.index].values
+    pl = lambda Z: (1 - Z.groupby(["site", "d", "truth", "split"]).ok.mean().groupby(["site", "d"]).mean()).unstack(); LC, LL = pl(C0), pl(I); G, GC = reg.loc[LL.index].values, reg.loc[LC.index].values
     for g in np.unique(G):
         for alpha in (0.10, 0.20):
-            d, n = crc(LL[G != g], alpha, True, LL.index.values[G != g]); z = 1 - LL.loc[G == g, d]; rows.append(dict(region=g, alpha=alpha, margin=d, calibration_pairs=n, test_pairs=len(z), compliance=z.mean() * 100))
+            d, n = crc(LC[GC != g], alpha, True, LC.index.values[GC != g]); z = 1 - LL.loc[G == g, d]; rows.append(dict(region=g, alpha=alpha, margin=d, calibration_pairs=n, test_pairs=len(z), compliance=z.mean() * 100))
     save(pd.DataFrame(rows), "conformal_region")
 
 
@@ -153,13 +162,13 @@ def network():
     penalty lambda and of the margin). Network and margin choose among the same densities (0.025 apart, or no array)."""
     import torch
     torch.set_num_threads(int(os.environ.get("AV_THREADS", "2"))); K = np.arange(0, len(FINE), 5); GS = FINE[K]; NG = len(K); M = ENS["E2"]; tabs = {}
-    for sp in Q.SPLITS:
-        U = Unit(sp); T = [tuple(a[:, K] for a in U(m)) for m in M]; F = {n: tuple(a[:, K] for a in U(r)) for n, r in FIXED.items()}; bel = [U(mean_resp([m for j, m in enumerate(M) if j != k]))[0][:, K] for k in range(12)]
-        tabs[sp] = (U.sites, T, F, bel, U(mean_resp(M))[0][:, K])
+    for sp, yr in [(s, y) for s in Q.SPLITS for y in ("cal", "eval")]:
+        U = Unit(sp, CAL if yr == "cal" else EVAL); T = [tuple(a[:, K] for a in U(m)) for m in M]; F = {n: tuple(a[:, K] for a in U(r)) for n, r in FIXED.items()}; bel = [U(mean_resp([m for j, m in enumerate(M) if j != k]))[0][:, K] for k in range(12)]
+        tabs[sp, yr] = (U.sites, T, F, bel, U(mean_resp(M))[0][:, K])
     lat = np.abs(SITES.lat.values) / 60
     def feat(sites, curves): st = np.stack(curves); return np.concatenate([st.mean(0), st.min(0), st.max(0), np.eye(5)[CROP[sites]], lat[sites][:, None]], 1)
-    def make(sp, k):
-        s, T, F, bel, mb = tabs[sp]; t, cur, b = (T[k], [T[j][0] for j in range(12) if j != k], bel[k]) if isinstance(k, int) else (F[k], [x[0] for x in T], mb)
+    def make(sp, k, yr="eval"):
+        s, T, F, bel, mb = tabs[sp, yr]; t, cur, b = (T[k], [T[j][0] for j in range(12) if j != k], bel[k]) if isinstance(k, int) else (F[k], [x[0] for x in T], mb)
         good = ~(np.isnan(t[1]).any(1) | np.isnan(b).any(1)); ok = np.concatenate([t[1] >= RHO, np.ones((len(s), 1))], 1); ler = np.concatenate([t[2], np.ones((len(s), 1))], 1)
         return s[good], feat(s, cur)[good], ok[good].astype(float), ler[good], b[good]
     def cat(parts): return [np.concatenate(z) for z in zip(*parts)]
@@ -167,10 +176,10 @@ def network():
     def comp(site, ok): return pd.Series(ok).groupby(site).mean().mean()
     LAM = [0.1, 0.2, 0.35, 0.5, 0.7, 1.0, 1.5, 2.5, 4.0, 8.0]; DS = MARGINS; rows, units_, front = [], [], []
     for te in Q.SPLITS:
-        test = set(tabs[te][0]); oth = [s for s in Q.SPLITS if s != te]; site_all = np.unique(np.concatenate([[x for x in tabs[s][0] if x not in test] for s in oth])).astype(int)
+        test = set(tabs[te, "eval"][0]); oth = [s for s in Q.SPLITS if s != te]; site_all = np.unique(np.concatenate([[x for x in tabs[s, "eval"][0] if x not in test] for s in oth])).astype(int)
         for rep in range(3):
             bl = Q.blocks(site_all, 10); ub = np.unique(bl); rng = np.random.default_rng(100 * te + rep); tr_b = set(rng.permutation(ub)[:int(round(0.6 * len(ub)))]); trs = set(site_all[[b in tr_b for b in bl]]); cas = set(site_all) - trs
-            sub = lambda S: cat([[a[np.isin(z[0], list(S))] for a in z] for s in oth for k in range(12) for z in [make(s, k)]]); TR, CA = sub(trs), sub(cas)
+            sub = lambda S: cat([[a[np.isin(z[0], list(S))] for a in z] for s in oth for k in range(12) for z in [make(s, k, "cal")]]); TR, CA = sub(trs), sub(cas)
             TI, TO = cat([make(te, k) for k in range(12)]), cat([make(te, n) for n in FIXED]); X = torch.tensor(TR[1], dtype=torch.float32); mu, sd = X.mean(0), X.std(0) + 1e-3; act = {}
             for lam in LAM:
                 torch.manual_seed(rep); net = torch.nn.Sequential(torch.nn.Linear(X.shape[1], 32), torch.nn.Tanh(), torch.nn.Linear(32, NG + 1)); opt = torch.optim.Adam(net.parameters(), 1e-2, weight_decay=1e-3); cost = torch.tensor(-TR[3] + lam * (1 - TR[2]), dtype=torch.float32)

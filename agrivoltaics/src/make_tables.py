@@ -37,7 +37,7 @@ def r_main():
     d = rd("rev_main"); p = d[d.weighting == "pairs"].set_index("method"); w = d.pivot(index="method", columns="weighting", values="LER")
     rows = [[m, f(p.GCR[m]), f(p.E[m], 0), f(p.e[m]), f(p.retention[m]), f(p.seasons_ok[m], 0), f(p.pairs_ok[m], 0), f(p.LER[m]), f(w.area[m]), f(w.production[m])] for m in ORDER]
     put("r_main", f"Controllers after the density of each pair has been chosen from its 2001--2014 seasons with the same rule (mean retention of at least 0.9), evaluated on the 2015--2019 seasons of the {int(p.pairs.max())} held-out pairs. $E$: electricity (MWh\\,ha$^{{-1}}$\\,yr$^{{-1}}$); $e$: electricity relative to the conventional plant; the columns `at floor' give the share of seasons and of pairs with a retention of at least 0.9. The last two columns weight the crops by physical area and by area times open-field yield. SALS: mean of three networks per split.", "tab:r-main", "lccccccccc",
-        [r" & & & & & \multicolumn{2}{c}{At floor (\%)} & \multicolumn{3}{c}{LER}", r"\cmidrule(lr){6-7}\cmidrule(lr){8-10}", "Controller & GCR & $E$ & $e$ & Retention & Seasons & Pairs & Equal weight & Area & Production"], rows)
+        [r" & & & & & \multicolumn{2}{c}{At floor (\%)} & \multicolumn{3}{c}{LER}", r"\cmidrule(lr){6-7}\cmidrule(lr){8-10}", "Controller & GCR & $E$ & $e$ & Retention & Seasons & Pairs & Mean over pairs & Area & Production"], rows)
 
 
 PAIRS = [("SALS", "Crop-specific window"), ("SALS", "CMA-ES schedule"), ("SALS", "Tuned window"), ("SALS", "Phenology rule"), ("Crop-specific window", "CMA-ES schedule"), ("CMA-ES schedule", "Tuned window"), ("CMA-ES schedule", "Phenology rule"), ("CMA-ES schedule", "Seasonal, simulated maturity"), ("CMA-ES schedule", "Seasonal, calendar maturity"), ("CMA-ES schedule", "Seasonal, extended window"), ("CMA-ES schedule", "Standard tracking")]
@@ -203,7 +203,7 @@ def s_settings():
             q = z[z.value == v].set_index("method"); r = q.loc["SALS - CMA-ES schedule"] if "SALS - CMA-ES schedule" in q.index else None; rows.append([n if i == 0 else "", f"{float(v):g}", *[f(q.LER[m]) if m in q.index else "--" for m in H], f"{f(r.LER, 3, True)} ({ci(r)})" if r is not None else "--"])
         rows.append(r"\addlinespace")
     z = d[d.group == "fixed array"]
-    for r in z.itertuples(): rows.append([f"Fixed array, tilt {r.value}\\textdegree", "", f(r.LER), *["--"] * 5])
+    for r in z.itertuples(): rows.append(f"Fixed array, tilt {float(r.value):.0f}\\textdegree & & \\multicolumn{{5}}{{c}}{{{f(r.LER)} (no tracking)}} & --\\\\")
     for g, n in (("preprocessing: 2001-2014", "2001--2014 (main)"), ("preprocessing: 2001-2019", "2001--2019")):
         q = d[d.group == g].set_index("method"); r = q.loc["SALS - CMA-ES schedule"]; rows.append(["Crop calibration", n, *[f(q.LER[m]) if m in q.index else "--" for m in H], f"{f(r.LER, 3, True)} ({ci(r)})"])
     put("s_settings", "Sensitivity of the LER to the floor, canopy cooling, forecast errors, rotation limit, layout, the minimum open-field yield of a season, and the seasons used to calibrate the crop to the calendar. The controllers are not trained again. All held-out pairs; 95\\% block-bootstrap intervals.", "tab:s-settings", "llcccccc", [r" & & \multicolumn{5}{c}{LER} & SALS $-$", r"\cmidrule(lr){3-7}", "Setting & Value & Standard tracking & Light-budget & Phenology & CMA-ES & SALS & CMA-ES schedule"], rows, size=r"\scriptsize", pos="p")

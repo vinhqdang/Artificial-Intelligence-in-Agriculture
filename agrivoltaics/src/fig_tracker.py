@@ -37,7 +37,7 @@ L += [r"\midrule", "RMSE & & 20 & & & " + " & ".join(f"{(v**2).mean()**.5:.3f}" 
 open(f"{M}/tables/m_tracker.tex", "w").write("\n".join(L) + "\n")
 
 S = [r"\begin{table}[p]", r"\centering\footnotesize",
-     r"\caption{Field trials under trackers: every treatment--year comparison. Purdue reports two agrivoltaic values per season (a, b) and a range of shading (0.12--0.25), of which the middle is used. ST, ST1: standard array; EX, ST2: extended or enlarged modules; AT: anti-tracking in May; AV1--AV4: zones of one plant. E2 and E3: mean (range) of the 12 members.}\label{tab:suptracker}",
+     r"\caption{Field trials under trackers: all comparisons (one treatment in one season; durum wheat: means over two seasons). Purdue reports two agrivoltaic values per season (a, b) and a range of shading (0.12--0.25), of which the middle is used. ST, ST1: standard array; EX, ST2: extended or enlarged modules; AT: anti-tracking in May; AV1--AV4: zones of one plant. E2 and E3: mean (range) of the 12 members.}\label{tab:suptracker}",
      r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lllccccccc}", r"\toprule",
      r"Crop & Season & Treatment & Shading & Measured & Proportional & Simulator & Calibrated & E2 & E3\\", r"\midrule"]
 for _, r in o.iterrows():
