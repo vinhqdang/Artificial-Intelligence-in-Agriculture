@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering\small
+\caption{Controllers. TT: thermal time since sowing, as a fraction of the requirement for maturity.}\label{tab:controllers}
+\resizebox{\linewidth}{!}{\begin{tabular}{lll}
+\toprule
+Controller & Light sharing & Fitted on training seasons\\
+\midrule
+Standard tracking & never ($u=0$, backtracking) & --\\
+Seasonal, extended window & sowing to 45 days after calendar maturity & --\\
+Seasonal, calendar maturity & sowing to calendar maturity & --\\
+Seasonal, simulated maturity & sowing to TT $=1$ & --\\
+Stress rule & except on days with forecast heat or dry soil & --\\
+Phenology rule & $0.05<\mathrm{TT}<1$ & --\\
+Light-budget rule & in the tuned window, as far as a daily light target needs & 2 + 1 target per crop\\
+Tuned window & $a<\mathrm{TT}<b$ & 2 parameters, grid search\\
+CMA-ES schedule & ramp up, level, ramp down in TT & 5 parameters, CMA-ES\\
+SALS & neural network of crop, soil, weather and design inputs & 5441 weights, gradient descent\\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -240,3 +240,7 @@ agrivoltaics/results/grid_cache/
 agrivoltaics/results/*.done
 agrivoltaics/results/*.out
 agrivoltaics/data/papers/
+agrivoltaics/data/cache_full/
+agrivoltaics/results/comp/
+agrivoltaics/results/comp_full/
+agrivoltaics/results/*.log

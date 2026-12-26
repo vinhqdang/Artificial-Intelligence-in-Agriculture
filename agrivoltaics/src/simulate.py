@@ -65,9 +65,10 @@ def precompute(d):
 
 
 def rollout(d, g, controller=None, u_seq=None, irrigated=None, panels=True, kappa=KAPPA, record=False,
-            forecast_noise=True, noise_seed=0, rho=None, noise_scale=1.0, track_ref=False, shade_override=None, phi_fixed=None):
+            forecast_noise=True, noise_seed=0, rho=None, noise_scale=1.0, track_ref=False, shade_override=None, phi_fixed=None, components=False):
     """Simulate a batch. g: (B,) ground-coverage ratio. controller(features)->u (B,),
-    or u_seq (B, 365). Returns yield (t ha-1 dry matter), electricity (MWh ha-1),
+    or u_seq (B, 365). With components=True also returns the parts of the yield that do not depend on the
+    shade response, from which the yield follows for any response (see components.py). Returns yield (t ha-1 dry matter), electricity (MWh ha-1),
     and optional daily records."""
     svf = get_svf()
     B = d["lat"].shape[0]
@@ -76,6 +77,7 @@ def rollout(d, g, controller=None, u_seq=None, irrigated=None, panels=True, kapp
         irrigated = torch.zeros(B)
     wcap = P.AWC * p["root"]
     st = P.CropState(B, wcap)
+    st.track = components
     crop_onehot = torch.nn.functional.one_hot(d["crop"].long(), 5).float()
     energy = torch.zeros(B)
     hi_shade = torch.tensor([P.HI_SHADE[c] for c in P.CROP_PARAMS])[d["crop"].long()]
@@ -117,6 +119,8 @@ def rollout(d, g, controller=None, u_seq=None, irrigated=None, panels=True, kapp
                 if rho is not None:   # food-security floor as an extra controller input
                     rcol = rho if torch.is_tensor(rho) else torch.full((B,), float(rho))
                     fin = torch.cat([fin, rcol[:, None]], 1)
+                if getattr(controller, "needs_calendar", False):
+                    fin = torch.cat([fin, (t < d["glen"]).float()[:, None]], 1)
                 u = controller(fin) * day["active"]
             elif u_seq is not None:
                 u = u_seq[:, t] * day["active"]
@@ -147,4 +151,9 @@ def rollout(d, g, controller=None, u_seq=None, irrigated=None, panels=True, kapp
         rec = {k: torch.stack(v, 1) for k, v in rec.items()}
         rec["hif"] = P.hi_factor(st, hi_shade)
         return yld, energy, rec
+    if components:
+        scale = p["HI"] * matured / 100.0
+        comp = {"A": st.grow_a * scale, "B": st.grow_b * scale}
+        comp.update({f"D_{k}": st.cdef[k] / torch.clamp(st.cw[k], min=1e-6) for k in P.COMP_WINDOWS})
+        return yld, energy, comp
     return yld, energy

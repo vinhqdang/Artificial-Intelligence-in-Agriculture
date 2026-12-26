@@ -1,0 +1,38 @@
+#!/bin/bash
+# Component rollouts (src/components.py) of every controller on all held-out crop-site pairs. Four single-thread jobs at a time, restartable.
+# The first block is the main comparison; later blocks are climates, density resolution, canopy cooling, forecast errors, layouts, ablations and preprocessing.
+cd "$(dirname "$0")"; export AV_THREADS=1 OMP_NUM_THREADS=1
+mkdir -p results/comp
+ramp() { python3 - "$1" <<'PY'
+import json, sys
+sp = int(sys.argv[1]); b = f"results/ramp_tuning{'' if sp == 0 else f'_split{sp}'}_s"
+print(",".join(f"{x:.6g}" for x in max((json.load(open(f"{b}{s}.json")) for s in (1, 2, 3)), key=lambda d: d["e_at_floor"])["params"]))
+PY
+}
+win() { python3 -c "
+import pandas as pd; d=pd.read_csv('results/phenology_tuning' + ('' if $1==0 else '_split$1') + '.csv'); r=d.loc[d.e_at_floor.idxmax()]; print(f'{r.a:g},{r.b:g}')"; }
+bud() { python3 -c "
+import json; d=json.load(open('results/budget_tuning_split$1.json')); print(','.join(f'{x:g}' for x in d['window']+d['target']))"; }
+for sp in 0 1 2; do R[$sp]=ramp:$(ramp $sp); W[$sp]=window:$(win $sp); B[$sp]=budget:$(bud $sp); done
+C="python3 src/components.py"
+{
+  for m in static phenology seasonal seasonal_calendar seasonal_physio stress; do echo "$C u $m"; done
+  for sp in 0 1 2; do for m in ${R[$sp]} ${W[$sp]} ${B[$sp]} net:sals_s${sp}_seed0 net:sals_s${sp}_seed1 net:sals_s${sp}_seed2; do echo "$C $sp $m"; done; done
+  echo "$C 0 net:abl_nostress"; echo "$C 0 net:abl_baseonly"; echo "$C 0 net:rob2_s0"
+  echo "$C u phenology step=0.005"
+  for sp in 0 1 2; do for m in ${R[$sp]} net:sals_s${sp}_seed0 net:sals_s${sp}_seed1 net:sals_s${sp}_seed2; do echo "$C $sp $m step=0.005"; done; done
+  for sc in +3C +1.5C +2C; do
+    for m in static phenology seasonal_physio stress; do echo "$C u $m scen=$sc"; done
+    for sp in 0 1 2; do for m in ${R[$sp]} net:sals_s${sp}_seed0 net:sals_s${sp}_seed1 net:sals_s${sp}_seed2; do echo "$C $sp $m scen=$sc"; done; done
+  done
+  for m in phenology; do echo "AV_CALIB=full $C u $m"; done
+  for sp in 0 1 2; do for m in ${R[$sp]} net:sals_s${sp}_seed0 net:sals_s${sp}_seed1 net:sals_s${sp}_seed2; do echo "AV_CALIB=full $C $sp $m"; done; done
+  for k in 0 2; do echo "$C u phenology kappa=$k"; echo "$C u static kappa=$k"
+    for sp in 0 1 2; do for m in ${R[$sp]} net:sals_s${sp}_seed0 net:sals_s${sp}_seed1 net:sals_s${sp}_seed2; do echo "$C $sp $m kappa=$k"; done; done; done
+  for n in 0 2 3; do for sp in 0 1 2; do for m in net:sals_s${sp}_seed0 ${B[$sp]}; do echo "$C $sp $m noise=$n"; done; done; done
+  for r in 45 80; do for m in static phenology; do echo "AV_MAXROT=$r $C u $m suffix=_rot$r"; done
+    for sp in 0 1 2; do for m in ${R[$sp]} net:sals_s${sp}_seed0; do echo "AV_MAXROT=$r $C $sp $m suffix=_rot$r"; done; done; done
+  for a in 0 30; do echo "$C u fixed:$a"; done
+} > results/eval_jobs.out
+xargs -P 4 -I{} bash -c '{}' < results/eval_jobs.out
+echo evaluation finished

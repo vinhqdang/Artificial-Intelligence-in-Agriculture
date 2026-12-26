@@ -17,6 +17,7 @@ import simulate as S
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SCEN = ["baseline", "+1.5C", "+2C", "+3C"]
+CACHE = "cache_full" if os.environ.get("AV_CALIB") == "full" else "cache"   # see data.py
 G_MIN, G_MAX = 0.05, 0.50   # 0.50 keeps >= 2 m between rows for 2-m-wide modules
 TRAIN_YEARS = list(range(2001, 2015))
 TEST_YEARS = list(range(2015, 2020))
@@ -26,7 +27,7 @@ TEST_YEARS = list(range(2015, 2020))
 # Data helpers
 # ----------------------------------------------------------------------------
 def load_all():
-    return {s: torch.load(f"{ROOT}/data/cache/seasons_{s}.pt") for s in SCEN}
+    return {s: torch.load(f"{ROOT}/data/{CACHE}/seasons_{s}.pt", mmap=True) for s in SCEN}
 
 
 def site_split(seed=0, test_frac=0.3):
@@ -240,6 +241,33 @@ def u_phenology(f):
     onset to physiological maturity)."""
     tt, active = f[:, 0], f[:, 8]
     return active * ((tt > 0.05) & (tt < 1.0)).float()
+
+
+def u_season_calendar(f):
+    """Seasonal sharing that ends at the calendar maturity date (feature `cal`, appended by the rollout)."""
+    return f[:, 8] * f[:, -1]
+
+
+u_season_calendar.needs_calendar = True
+
+
+def u_season_physio(f):
+    """Seasonal sharing from sowing to simulated physiological maturity."""
+    return f[:, 8] * (f[:, 0] < 1.0).float()
+
+
+def make_budget(a, b, target, k_track=1.2, k_share=0.45):
+    """Daily light-budget rule on the forecast: inside the window (a, b) the trackers move away from the sun only as far as
+    needed for the crop to receive `target` MJ m-2 d-1 (a number, or one number per crop) on a day with the forecast irradiation.
+    Under standard tracking the crop is assumed to lose a fraction k_track * g of the irradiation, under full sharing k_share * g."""
+    tg = torch.as_tensor(target, dtype=torch.float32).expand(5) if torch.as_tensor(target).dim() == 0 else torch.as_tensor(target, dtype=torch.float32)
+
+    def u_budget(f):
+        ghi, g = 30.0 * f[:, 5], f[:, 7]
+        need = (f[:, 13:18] * tg).sum(1) - ghi * (1 - k_track * g)
+        gate = f[:, 8] * ((f[:, 0] > a) & (f[:, 0] < b)).float()
+        return gate * (need / (ghi * (k_track - k_share) * g + 1e-6)).clamp(0, 1)
+    return u_budget
 
 
 def make_window(a, b):

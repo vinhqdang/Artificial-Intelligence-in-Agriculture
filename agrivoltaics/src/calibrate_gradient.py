@@ -18,7 +18,7 @@ ROOT = A.ROOT
 CROPS = ["wheat", "rice", "maize", "soybean", "potato"]
 GRID = [0.1, 0.2, 0.3, 0.4, 0.5]
 M, NS, STEPS = 12, 40, 40
-torch.set_num_threads(4)
+torch.set_num_threads(int(os.environ.get("AV_THREADS", "4")))
 
 # (crop, shading, kind, value, sigma); kind rel = relative yield, hi = harvest-index factor
 LAUB = {"wheat": (0.85, 0.62), "rice": (0.85, 0.62), "maize": (0.72, 0.45), "soybean": (0.75, 0.50), "potato": (0.85, 0.60)}

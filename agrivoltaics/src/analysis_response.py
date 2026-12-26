@@ -1,0 +1,199 @@
+"""Dependence of controller ranking and of the density design on the shade response (protocol: pooled.py).
+Usage: python analysis_response.py [ranking] [design] [conformal] [network]. Outputs: results/rev_*.csv
+
+Responses: the main response (proportional growth, c = 0, with the harvest-index penalty), the 12 members of ensembles E2 and E3, three further fixed responses
+(calibrated, field-fitted, harsh) and variants of the critical window. The controllers were trained or tuned under the main response only."""
+import os, sys, json
+import numpy as np, pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import components as C, pooled as Q
+from pooled import RES, ROOT, FINE, RHO, SITES, CROP
+from analysis import region
+from analysis_main import save, table
+
+H = C.H_MAIN; J = lambda f: json.load(open(f"{ROOT}/data/{f}.json")); vec = lambda d: np.array([d[c] for c in C.CROPS])
+ENS = {e: [(np.array(c), H * np.array(h), "main") for c, h in zip(d["c"], d["h"])] for e, d in (("E2", J("shade_posterior_ml")), ("E3", J("shade_posterior_ml3")))}
+hf = H.copy(); hf[C.CROPS.index("maize")] = 0.0
+FIXED = {"proportional growth (main)": (np.zeros(5), H, "main"), "calibrated": (vec(J("rue_comp")), H, "main"), "field-fitted": (vec(J("rue_comp_field")), hf, "main"), "harsh": (np.zeros(5), 1.5 * H, "main")}
+WINDOWS = {"no harvest-index penalty": (np.zeros(5), 0 * H, "main"), "early window 0.30-0.50": (np.zeros(5), H, "early"), "late window 0.60-0.80": (np.zeros(5), H, "late"), "broad window 0.30-0.80": (np.zeros(5), H, "broad")}
+mean_resp = lambda R: (np.mean([r[0] for r in R], 0), np.mean([r[1] for r in R], 0), "main")
+key = lambda r: (tuple(np.round(r[0], 9)), tuple(np.round(r[1], 9)), r[2])
+CTRL = "CMA-ES schedule"          # controller of the design analyses
+MARGINS = np.round(np.arange(0.90, 0.9901, 0.005), 3)
+
+
+def ranking():
+    """SALS against the optimised schedule and the written rule when the crop follows another response, with the density designed under that response."""
+    rows, pr = [], []
+    allr = [("fixed", k, r) for k, r in FIXED.items()] + [("window", k, r) for k, r in WINDOWS.items()] + [(e, f"member {i}", r) for e in ENS for i, r in enumerate(ENS[e])]
+    for kind, name, r in allr:
+        d = Q.by_pair(Q.evaluate(["Standard tracking", "Seasonal, simulated maturity", "Phenology rule", "Tuned window", CTRL, "SALS"], resp=r))
+        dm = Q.matched([CTRL, "SALS"], resp=r); dm = dm.groupby(["method", "split", "site"]).ler.mean().groupby(["method", "site"]).mean().reset_index()
+        t = table(d).set_index("method").LER
+        for how, q, ab in [("designed", d, [("SALS", CTRL), (CTRL, "Phenology rule"), (CTRL, "Seasonal, simulated maturity"), (CTRL, "Standard tracking")]), ("matched", dm, [("SALS", CTRL)])]:
+            for a, b in ab: rows.append(dict(kind=kind, response=name, how=how, **Q.contrast(q, a, b)))
+        pr.append(dict(kind=kind, response=name, **t.to_dict())); print(kind, name, flush=True)
+    R = pd.DataFrame(rows); save(pd.DataFrame(pr), "ranking_ler"); save(R, "ranking")
+    z = R.groupby(["kind", "how", "a", "b"]).agg(responses=("diff", "size"), share_positive=("diff", lambda v: (v > 0).mean()), mean=("diff", "mean"), lo=("diff", "min"), hi=("diff", "max"), above_001=("diff", lambda v: (v > 0.01).mean())).reset_index()
+    save(z, "ranking_summary")
+    # controller trained on ensemble E2 (split 0, one seed) against the one trained on the main response, and the schedule
+    rows = []
+    for kind, name, r in allr:
+        x = []
+        for m, nm in (("SALS", "net:sals_s0_seed0"), ("SALS trained on E2", "net:rob2_s0"), (CTRL, Q.spec("ramp", 0))):
+            t = Q.Grid(0, nm, resp=r); x.append(Q.outcome(t, Q.design(t)).assign(method=m, split=0, run=nm))
+        d = Q.by_pair(pd.concat(x)); rows += [dict(kind=kind, response=name, **Q.contrast(d, a, b)) for a, b in (("SALS trained on E2", "SALS"), ("SALS trained on E2", CTRL))]
+    save(pd.DataFrame(rows), "trained_on_ensemble")
+
+
+# ------------------------------------------------------------------------------------------------- design under response uncertainty
+class Unit:
+    """Retention tables of the design controller on the held-out pairs of one split, for any response."""
+    def __init__(self, sp):
+        self.sp, self.name, self.c = sp, Q.spec("ramp", sp), {}
+    def __call__(self, r):
+        k = key(r)
+        if k not in self.c:
+            t = Q.Grid(self.sp, self.name, resp=r); self.sites = t.sites
+            self.c[k] = (Q.mean(Q.fine(t.r[:, Q.HI], t.g)), Q.mean(Q.fine(t.r[:, Q.TE], t.g)), Q.mean(Q.fine((t.r + t.e)[:, Q.TE], t.g)))
+        return self.c[k]
+
+
+def choose(hist, floor):
+    ok = hist >= floor; return np.where(ok.any(1), hist.shape[1] - 1 - ok[:, ::-1].argmax(1), -1)
+
+
+def result(truth, ix):
+    i = np.maximum(ix, 0)[:, None]; r = np.where(ix < 0, 1.0, np.take_along_axis(truth[1], i, 1)[:, 0]); l = np.where(ix < 0, 1.0, np.take_along_axis(truth[2], i, 1)[:, 0])
+    return r, l, np.where(ix < 0, 0.0, FINE[np.maximum(ix, 0)])
+
+
+def units(ens="E2"):
+    """One row per (split, pair, true response, design): in-ensemble truths are held-out members, the belief is the mean of the other 11; for the fixed responses it is the mean of all 12."""
+    out = []; M = ENS[ens]
+    for sp in Q.SPLITS:
+        U = Unit(sp); cases = [("held-out member", str(k), M[k], mean_resp([m for j, m in enumerate(M) if j != k])) for k in range(12)] + [("fixed response", n, r, mean_resp(M)) for n, r in FIXED.items()]
+        for kind, name, true, bel in cases:
+            T, B = U(true), U(bel)
+            for lab, ix in [(f"{d:.3f}", choose(B[0], d)) for d in MARGINS] + [("response known", choose(T[0], RHO))]:
+                r, l, g = result(T, ix); out.append(pd.DataFrame(dict(split=sp, site=U.sites, kind=kind, truth=name, rule=lab, r=r, ler=l, g=g)))
+    X = pd.concat(out, ignore_index=True).dropna(subset=["r"]); X["ok"] = (X.r >= RHO).astype(float); X["crop"] = np.array(C.CROPS)[CROP[X.site]]
+    return X
+
+
+def summary(X, by=()):
+    by = list(by); p = X.groupby(by + ["rule", "split", "site"])[["ok", "ler", "g", "r"]].mean().groupby(by + ["rule", "site"]).mean().reset_index(); rows = []
+    for k, z in p.groupby(by + ["rule"]):
+        cl = Q.blocks(z.site.values, 10); b, l = Q.boot(z.ok.values, cl, 3000), Q.boot(z.ler.values, cl, 3000)
+        rows.append(dict(zip(by + ["rule"], k), pairs=len(z), compliance=z.ok.mean() * 100, c_lo=np.quantile(b, .025) * 100, c_hi=np.quantile(b, .975) * 100, LER=z.ler.mean(), l_lo=np.quantile(l, .025), l_hi=np.quantile(l, .975), GCR=z.g.mean()))
+    return pd.DataFrame(rows)
+
+
+def in_range():
+    """Is each fixed response inside the range of the ensemble? Relative yield at uniform shade q: (1 + c q)(1 - q)(1 - h q)."""
+    rows = []
+    f = lambda r, q: (1 + r[0] * q) * (1 - q) * (1 - r[1] * q)
+    for e in ENS:
+        for n, r in FIXED.items():
+            for q in (0.1, 0.2, 0.3, 0.4):
+                m = np.array([f(x, q) for x in ENS[e]]); v = f(r, q)
+                for i, c in enumerate(C.CROPS): rows.append(dict(ensemble=e, response=n, crop=c, shade=q, value=v[i], lo=m[:, i].min(), hi=m[:, i].max(), inside=bool(m[:, i].min() - 1e-9 <= v[i] <= m[:, i].max() + 1e-9)))
+    return pd.DataFrame(rows)
+
+
+def design():
+    for e in ENS:
+        X = units(e); X.to_parquet(f"{RES}/rev_design_units_{e}.parquet"); keep = X.rule.isin(["0.900", "0.920", "0.940", "0.960", "0.980", "response known"])
+        save(summary(X[keep], ["kind"]), f"design_{e}"); save(summary(X[keep], ["kind", "crop"]), f"design_crop_{e}"); save(summary(X[keep & (X.kind == "fixed response")], ["truth"]), f"design_fixed_{e}")
+        save(summary(X, ["kind"]), f"frontier_{e}")
+    save(in_range(), "in_range")
+
+
+def crc(L, alpha, env, unit):
+    """Conformal risk control on a table L (pairs x margins) of losses in [0, 1]: smallest margin with n/(n+1) R + 1/(n+1) <= alpha. env: replace each loss by its
+    monotone envelope max over larger margins; unit: cluster of each pair (losses are averaged within a cluster, n = number of clusters)."""
+    V = L.values; V = np.maximum.accumulate(V[:, ::-1], 1)[:, ::-1] if env else V
+    u, k = np.unique(unit, return_inverse=True); V = np.stack([V[k == i].mean(0) for i in range(len(u))]); n = len(u); R = (n * V.mean(0) + 1) / (n + 1)
+    ok = R <= alpha + 1e-12; return (float(L.columns[np.argmax(ok)]) if ok.any() else np.nan), n
+
+
+def conformal():
+    X = pd.read_parquet(f"{RES}/rev_design_units_E2.parquet"); X = X[X.rule != "response known"].copy(); X["d"] = X.rule.astype(float)
+    I, O = X[X.kind == "held-out member"], X[X.kind == "fixed response"]
+    # monotonicity of the loss in the margin, per pair and member, and of the pair-level loss
+    w = I.pivot_table(index=["split", "site", "truth"], columns="d", values="ok"); up = np.diff(1 - w.values, axis=1) > 0
+    r = I.pivot_table(index=["split", "site", "truth"], columns="d", values="r").values; dr = np.minimum(np.diff(r, axis=1), 0)
+    L = I.assign(loss=1 - I.ok).groupby(["split", "site", "d"]).loss.mean().unstack(); upL = np.diff(L.values, axis=1)
+    save(pd.DataFrame([dict(level="pair x member", units=len(w), units_with_violation=int(up.any(1).sum()), share=up.any(1).mean() * 100, steps_violating=up.mean() * 100, largest_fall_in_retention=-dr.min(), retention_falls=(dr < -1e-4).any(1).mean() * 100),
+                       dict(level="pair (mean over members)", units=len(L), units_with_violation=int((upL > 1e-9).any(1).sum()), share=(upL > 1e-9).any(1).mean() * 100, steps_violating=(upL > 1e-9).mean() * 100, largest_rise_in_loss=upL.max())]), "conformal_monotone")
+    ev = lambda Z, d: Z[np.isclose(Z.d, d)]; rows, pool = [], []
+    held = {s: set(I[I.split == s].site) for s in Q.SPLITS}; loss = lambda Z: Z.assign(loss=1 - Z.ok).groupby(["site", "d"]).loss.mean().unstack()
+    for env, unit in ((False, "pair"), (True, "pair"), (True, "block")):
+        for alpha in (0.10, 0.15, 0.20):
+            for te in Q.SPLITS:
+                cal = loss(I[(I.split != te) & ~I.site.isin(held[te])]); d, n = crc(cal, alpha, env, Q.blocks(cal.index.values, 10 if unit == "block" else 0))
+                for kind, Z in (("held-out member", I[I.split == te]), ("fixed response", O[O.split == te])):
+                    if np.isnan(d): continue
+                    z = ev(Z, d); rows.append(dict(envelope=env, unit=unit, alpha=alpha, test_split=te, margin=d, n=n, kind=kind, compliance=z.groupby("site").ok.mean().mean() * 100)); pool.append(z.assign(envelope=env, unit=unit, alpha=alpha))
+    R = pd.DataFrame(rows); save(R, "conformal_splits"); P = pd.concat(pool)
+    for c in ("envelope", "alpha"): P[c] = P[c].astype(str)
+    P["rule"] = "conformal"; save(summary(P, ["kind", "envelope", "unit", "alpha"]), "conformal"); save(summary(P[(P.envelope == "True") & (P.unit == "pair")], ["kind", "alpha", "crop"]), "conformal_crop")
+    # leave one region out: every pair once (first split in which it is held out), calibrated on the other regions
+    reg = pd.Series([region(a, b) for a, b in zip(SITES.lat, SITES.lon)]).replace({"Oceania": "Latin America & Oceania"}); rows = []
+    F = I.groupby(["site", "d", "truth", "split"]).ok.mean().groupby(["site", "d"]).mean(); LL = (1 - F).unstack(); G = reg.loc[LL.index].values
+    for g in np.unique(G):
+        for alpha in (0.10, 0.20):
+            d, n = crc(LL[G != g], alpha, True, LL.index.values[G != g]); z = 1 - LL.loc[G == g, d]; rows.append(dict(region=g, alpha=alpha, margin=d, calibration_pairs=n, test_pairs=len(z), compliance=z.mean() * 100))
+    save(pd.DataFrame(rows), "conformal_region")
+
+
+# ------------------------------------------------------------------------------------------------- learned design network, nested evaluation
+def network():
+    """Three disjoint sets per test split: 10-degree blocks outside the test split are divided 60/40 into training (network weights) and calibration (choice of the
+    penalty lambda and of the margin). Network and margin choose among the same densities (0.025 apart, or no array)."""
+    import torch
+    torch.set_num_threads(int(os.environ.get("AV_THREADS", "2"))); K = np.arange(0, len(FINE), 5); GS = FINE[K]; NG = len(K); M = ENS["E2"]; tabs = {}
+    for sp in Q.SPLITS:
+        U = Unit(sp); T = [tuple(a[:, K] for a in U(m)) for m in M]; F = {n: tuple(a[:, K] for a in U(r)) for n, r in FIXED.items()}; bel = [U(mean_resp([m for j, m in enumerate(M) if j != k]))[0][:, K] for k in range(12)]
+        tabs[sp] = (U.sites, T, F, bel, U(mean_resp(M))[0][:, K])
+    lat = np.abs(SITES.lat.values) / 60
+    def feat(sites, curves): st = np.stack(curves); return np.concatenate([st.mean(0), st.min(0), st.max(0), np.eye(5)[CROP[sites]], lat[sites][:, None]], 1)
+    def make(sp, k):
+        s, T, F, bel, mb = tabs[sp]; t, cur, b = (T[k], [T[j][0] for j in range(12) if j != k], bel[k]) if isinstance(k, int) else (F[k], [x[0] for x in T], mb)
+        good = ~(np.isnan(t[1]).any(1) | np.isnan(b).any(1)); ok = np.concatenate([t[1] >= RHO, np.ones((len(s), 1))], 1); ler = np.concatenate([t[2], np.ones((len(s), 1))], 1)
+        return s[good], feat(s, cur)[good], ok[good].astype(float), ler[good], b[good]
+    def cat(parts): return [np.concatenate(z) for z in zip(*parts)]
+    def pick(b, d): ok = b >= d; return np.where(ok.any(1), NG - 1 - ok[:, ::-1].argmax(1), NG)
+    def comp(site, ok): return pd.Series(ok).groupby(site).mean().mean()
+    LAM = [0.1, 0.2, 0.35, 0.5, 0.7, 1.0, 1.5, 2.5, 4.0, 8.0]; DS = MARGINS; rows, units_, front = [], [], []
+    for te in Q.SPLITS:
+        test = set(tabs[te][0]); oth = [s for s in Q.SPLITS if s != te]; site_all = np.unique(np.concatenate([[x for x in tabs[s][0] if x not in test] for s in oth])).astype(int)
+        for rep in range(3):
+            bl = Q.blocks(site_all, 10); ub = np.unique(bl); rng = np.random.default_rng(100 * te + rep); tr_b = set(rng.permutation(ub)[:int(round(0.6 * len(ub)))]); trs = set(site_all[[b in tr_b for b in bl]]); cas = set(site_all) - trs
+            sub = lambda S: cat([[a[np.isin(z[0], list(S))] for a in z] for s in oth for k in range(12) for z in [make(s, k)]]); TR, CA = sub(trs), sub(cas)
+            TI, TO = cat([make(te, k) for k in range(12)]), cat([make(te, n) for n in FIXED]); X = torch.tensor(TR[1], dtype=torch.float32); mu, sd = X.mean(0), X.std(0) + 1e-3; act = {}
+            for lam in LAM:
+                torch.manual_seed(rep); net = torch.nn.Sequential(torch.nn.Linear(X.shape[1], 32), torch.nn.Tanh(), torch.nn.Linear(32, NG + 1)); opt = torch.optim.Adam(net.parameters(), 1e-2, weight_decay=1e-3); cost = torch.tensor(-TR[3] + lam * (1 - TR[2]), dtype=torch.float32)
+                for _ in range(400): loss = (torch.softmax(net((X - mu) / sd), 1) * cost).sum(1).mean(); opt.zero_grad(); loss.backward(); opt.step()
+                with torch.no_grad(): act[lam] = {n: net((torch.tensor(Z[1], dtype=torch.float32) - mu) / sd).argmax(1).numpy() for n, Z in (("cal", CA), ("in", TI), ("out", TO))}
+            for d in DS: act[f"m{d}"] = {n: pick(Z[4], d) for n, Z in (("cal", CA), ("in", TI), ("out", TO))}
+            val = lambda Z, a: (Z[2][np.arange(len(a)), a], Z[3][np.arange(len(a)), a])
+            for nm in act:
+                for n, Z in (("in", TI), ("out", TO)):
+                    o, l = val(Z, act[nm][n]); front.append(dict(test_split=te, rep=rep, setting=str(nm), kind=n, compliance=comp(Z[0], o) * 100, LER=comp(Z[0], l)))
+            for target in (0.80, 0.85, 0.90, 0.95):
+                for fam, names in (("network", LAM), ("margin", [f"m{d}" for d in DS])):
+                    c = {n: tuple(comp(CA[0], v) for v in val(CA, act[n]["cal"])) for n in names}; good = [n for n in names if c[n][0] >= target]; n0 = max(good, key=lambda n: c[n][1]) if good else max(names, key=lambda n: c[n][0])
+                    for n, Z in (("in", TI), ("out", TO)):
+                        o, l = val(Z, act[n0][n]); units_.append(pd.DataFrame(dict(split=te, rep=rep, target=target, rule=fam, kind=n, site=Z[0], ok=o, ler=l, setting=str(n0))))
+    Y = pd.concat(units_); Y.to_parquet(f"{RES}/rev_network_units.parquet"); p = Y.groupby(["target", "rule", "kind", "split", "site"])[["ok", "ler"]].mean().groupby(["target", "rule", "kind", "site"]).mean().reset_index()
+    for (t, k), z in p.groupby(["target", "kind"]):
+        a, b = (z[z.rule == n].set_index("site") for n in ("network", "margin")); b = b.loc[a.index]; cl = Q.blocks(a.index.values, 10); D1, D2 = (Q.boot((a[c] - b[c]).values, cl) for c in ("ok", "ler"))
+        rows.append(dict(target=t * 100, kind=k, pairs=len(a), net_compliance=a.ok.mean() * 100, margin_compliance=b.ok.mean() * 100, d_compliance=(a.ok - b.ok).mean() * 100, dc_lo=np.quantile(D1, .025) * 100, dc_hi=np.quantile(D1, .975) * 100,
+                         net_LER=a.ler.mean(), margin_LER=b.ler.mean(), d_LER=(a.ler - b.ler).mean(), dl_lo=np.quantile(D2, .025), dl_hi=np.quantile(D2, .975)))
+    save(pd.DataFrame(rows), "network"); save(pd.DataFrame(front).groupby(["kind", "setting"])[["compliance", "LER"]].mean().reset_index(), "network_frontier"); save(Y.groupby(["rule", "target", "split", "rep"]).setting.first().unstack("rep").reset_index(), "network_settings")
+
+
+if __name__ == "__main__":
+    for part in sys.argv[1:] or ["ranking", "design", "conformal", "network"]:
+        globals()[part]()

@@ -15,7 +15,7 @@ import simulate as S
 from run_train import get_refs
 
 ROOT = A.ROOT
-torch.set_num_threads(4)
+torch.set_num_threads(int(os.environ.get("AV_THREADS", "4")))
 GRID = [round(0.05 + 0.025 * i, 3) for i in range(19)]      # 0.05 ... 0.50
 if os.environ.get("AV_GRID") == "coarse":
     GRID = [round(0.05 * i, 2) for i in range(1, 11)]

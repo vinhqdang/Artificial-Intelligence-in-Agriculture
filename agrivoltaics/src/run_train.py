@@ -8,12 +8,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 import sals as A
 
 ROOT = A.ROOT
-torch.set_num_threads(4)
+torch.set_num_threads(int(os.environ.get("AV_THREADS", "4")))
 MIN_OPEN = 0.2   # seasons with open-field yield below this (crop failure) are excluded
 
 
 def get_refs(D):
-    fn = f"{ROOT}/results/refs.pt"
+    fn = f"{ROOT}/results/refs{'_full' if A.CACHE == 'cache_full' else ''}.pt"
     if os.path.exists(fn):
         return torch.load(fn)
     refs = {s: A.references(D[s]) for s in D}

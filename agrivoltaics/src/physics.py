@@ -233,6 +233,8 @@ if VARIANT == "field":      # fitted to the field trials themselves (optimistic 
 CRIT_WINDOW = tuple(float(x) for x in _os_env.get("AV_CRITWIN", "0.45,0.65").split(","))   # fraction of the thermal-time requirement (AV_CRITWIN for sensitivity)
 if "AV_HISCALE" in _os_env:      # multiplier on all harvest-index shade sensitivities (sensitivity analysis)
     HI_SHADE = {k: float(_os_env["AV_HISCALE"]) * v for k, v in HI_SHADE.items()}
+# windows (fractions of the thermal-time requirement) whose mean shade deficit is recorded by a component rollout
+COMP_WINDOWS = {"main": (0.45, 0.65), "early": (0.30, 0.50), "late": (0.60, 0.80), "broad": (0.30, 0.80)}
 PARAM_NAMES = ["Tsum", "HI", "I50A", "I50B", "Tbase", "Topt", "RUE", "I50maxH", "I50maxW",
                "Theat", "Text", "SCO2", "Swater", "root"]
 AWC = 0.13      # plant-available water per mm of soil (mm mm-1)
@@ -248,6 +250,10 @@ class CropState:
         self.fsolar = z.clone()
         self.arid = z.clone()
         self.defsum, self.wsum = z.clone(), z.clone()   # shade deficit in the critical window
+        # Components of a rollout that are independent of the shade response (c, h): biomass = grow_a + c * grow_b
+        self.track = False
+        self.grow_a, self.grow_b = z.clone(), z.clone()
+        self.cdef, self.cw = {k: z.clone() for k in COMP_WINDOWS}, {k: z.clone() for k in COMP_WINDOWS}
 
 
 def hi_factor(st, hi_shade):
@@ -289,6 +295,14 @@ def crop_step(st, p, tmean, tmax_c, rad_c, rain, et0_c, co2, irrigated, active, 
     f_solar = torch.where(f_water < 0.1, f_solar * (0.9 + f_water), f_solar)
     st.fsolar = f_solar
     growth = rad_c * p["RUE"] * f_solar * f_co2 * f_temp * torch.minimum(f_heat, f_water)  # g m-2 d-1
+    if st.track:
+        st.grow_a = st.grow_a + growth * growing
+        st.grow_b = st.grow_b + growth * growing * (1 - shade)
+        rel = st.tt / p["Tsum"]
+        for k, (lo, hi) in COMP_WINDOWS.items():
+            w = active * torch.sigmoid((rel - lo) * 50) * torch.sigmoid((hi - rel) * 50)
+            st.cdef[k] = st.cdef[k] + w * (1 - shade)
+            st.cw[k] = st.cw[k] + w
     if shade is not None and rue_comp is not None:
         growth = growth * (1 + rue_comp * (1 - shade))
     st.biomass = st.biomass + growth * growing

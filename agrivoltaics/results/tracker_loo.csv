@@ -1,0 +1,27 @@
+row_type,dropped_trial,predictor,n,rmse,bias,slope_b
+drop_one,Purdue maize,proportional,12,0.14381475642877078,-0.109475,
+drop_one,Purdue maize,conservative,12,0.17164923536095347,-0.14125,
+drop_one,Purdue maize,calibrated,12,0.16311437704874454,-0.12781666666666666,
+drop_one,Purdue maize,E2_mean,12,0.16739859368186658,-0.066325,
+drop_one,Purdue maize,E3_mean,12,0.1518090741688388,-0.028133333333333316,
+drop_one,Mantova wheat,proportional,18,0.13403057694256024,-0.1067,
+drop_one,Mantova wheat,conservative,18,0.15199872623735297,-0.09371666666666667,
+drop_one,Mantova wheat,calibrated,18,0.15199872623735297,-0.09371666666666667,
+drop_one,Mantova wheat,E2_mean,18,0.16620854537464538,-0.010927777777777778,
+drop_one,Mantova wheat,E3_mean,18,0.15906195159259312,0.0188888888888889,
+drop_one,Mantova potato,proportional,14,0.14050455254444352,-0.12767857142857147,
+drop_one,Mantova potato,conservative,14,0.1524541547013865,-0.09592142857142859,
+drop_one,Mantova potato,calibrated,14,0.14419873439111733,-0.08440714285714288,
+drop_one,Mantova potato,E2_mean,14,0.17411843670329688,-0.012814285714285714,
+drop_one,Mantova potato,E3_mean,14,0.16142263295018894,0.009792857142857159,
+drop_one,Monticelli soybean,proportional,16,0.1364646199569691,-0.11000000000000001,
+drop_one,Monticelli soybean,conservative,16,0.13272669993260586,-0.07578125,
+drop_one,Monticelli soybean,calibrated,16,0.12439255152540284,-0.06570625,
+drop_one,Monticelli soybean,E2_mean,16,0.12509080701634315,0.050374999999999996,
+drop_one,Monticelli soybean,E3_mean,16,0.135829497900861,0.07425000000000001,
+slope b,Purdue maize,,8,,,0.6373419914126847
+slope b,Mantova wheat,,2,,,0.5889296575933184
+slope b,Mantova potato,,6,,,0.3855055549538745
+slope b,Monticelli soybean,,4,,,0.6100746791437651
+recalibrated slope,pooled over 4 held-out trials,recalibrated slope,20,0.11086639134314001,-0.010276388210953058,
+mean of other trials,pooled over 4 held-out trials,mean of other trials,20,0.13930757126457805,-0.0024253571428571596,

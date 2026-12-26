@@ -32,11 +32,11 @@ def weather(lat, lon):
 
 
 def season(lat, lon, crop, year, sow, mat):
-    """One season; thermal requirement from the 2010-2024 mean between sowing and maturity (as in data.py)."""
+    """One season; thermal requirement from the nine seasons before the trial season (no weather of the trial season is used)."""
     df = weather(lat, lon); glen = (mat - sow) % 365; p = dict(zip(P.PARAM_NAMES, P.CROP_PARAMS[crop]))
     first = lambda y: pd.Timestamp(y - (mat < sow), 1, 1) + pd.Timedelta(days=sow - 1)
     tt = [np.clip(((df.T2M_MAX + df.T2M_MIN) / 2).loc[first(y):first(y) + pd.Timedelta(days=glen - 1)] - p["Tbase"], 0, None).sum()
-          for y in range(2010, 2025)]
+          for y in range(year - 9, year)]
     tsum = float(np.mean(tt)); sc = tsum / p["Tsum"]
     p.update(Tsum=tsum, I50A=p["I50A"] * sc, I50B=p["I50B"] * sc, root=min(p["root"], 1000.0))
     w = df.loc[first(year):first(year) + pd.Timedelta(days=L - 1)]; assert len(w) == L

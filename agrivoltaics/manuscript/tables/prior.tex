@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\small
+\caption{Studies that control solar trackers for the benefit of the crop. Yes/no entries describe what the publication reports; ``n.r.'': not reported in the part of the publication that we could read. For \citet{amadeh2026} this is the highlights and the summary of the publisher, for \citet{grubbs2024} and \citet{tekie2026} the abstract.}\label{tab:prior}
+\resizebox{\linewidth}{!}{\begin{tabular}{lllllcc}
+\toprule
+Study & Tracker, crop & Control & Need of the crop expressed as & Evidence & \shortstack{Density chosen\\with control} & \shortstack{Uncertain\\shade response}\\
+\midrule
+Valle et al. \citep{valle2017} & one axis, lettuce & fixed daily pattern & more light in the morning and evening & field trial & no & no\\
+Grubbs et al. \citep{grubbs2024} & n.r., commodity crops & anti-tracking in a critical window & irradiance--yield statistics & field yields, simulation & n.r. & n.r.\\
+Bruno et al. \citep{bruno2025} & one axis, apple & search every 15\,min & daily light target per stage & simulation, one site & no & no\\
+Tekie et al. \citep{tekie2026} & one axis, barley & rule & daily light integral or knee point & simulation, one site & n.r. & n.r.\\
+Stuhlmacher et al. \citep{stuhlmacher2026} & two axes, lettuce & model predictive control & yield in a crop model (EPIC) & simulation, one site & no & no\\
+Le\'on-Vinet et al. \citep{leonvinet2026} & one axis, lemon & hourly optimiser & minimum yield in a simulator & simulation, one site & no & local sensitivity\\
+Amadeh et al. \citep{amadeh2026} & n.r. & rules and optimisation, with reactive corrections & light requirement & n.r. & n.r. & n.r.\\
+\midrule
+This study & one axis, five staple crops & rules, optimised schedule, neural network & mean yield retention in a crop model & simulation, 400 crop--site pairs & yes & yes\\
+\bottomrule
+\end{tabular}}
+\end{table}
