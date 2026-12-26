@@ -1,0 +1,21 @@
+trial,crop,lat,lon,year,config,axis,gcr,shade,shade_lo,shade_hi,shade_source,metric,mean_av,mean_open,unit,sow_doy,mat_doy,dates_source,irrigated,doi,note
+Purdue,maize,40.48,-86.99,2019,a,single,0.18,,0.12,0.25,reported range,grain,8393,8293,kg/ha,135,275,assumed,0,10.1038/s44264-026-00141-0,two AV values per year; meaning of a and b not checked in the article
+Purdue,maize,40.48,-86.99,2019,b,single,0.18,,0.12,0.25,reported range,grain,8070,8293,kg/ha,135,275,assumed,0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2020,a,single,0.18,,0.12,0.25,reported range,grain,12483,14053,kg/ha,135,275,assumed,0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2020,b,single,0.18,,0.12,0.25,reported range,grain,12162,14053,kg/ha,135,275,assumed,0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2021,a,single,0.18,,0.12,0.25,reported range,grain,9229,9408,kg/ha,135,275,assumed,0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2021,b,single,0.18,,0.12,0.25,reported range,grain,9094,9408,kg/ha,135,275,assumed,0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2022,a,single,0.18,,0.12,0.25,reported range,grain,14791,16447,kg/ha,135,275,assumed,0,10.1038/s44264-026-00141-0,
+Purdue,maize,40.48,-86.99,2022,b,single,0.18,,0.12,0.25,reported range,grain,14491,16447,kg/ha,135,275,assumed,0,10.1038/s44264-026-00141-0,
+Mantova,wheat,45.0944,10.7917,2022,ST,dual,0.13,0.174,,,PAR sensor,biomass,8.1,8.3,t DM/ha,305,160,assumed,0,10.1007/s10457-024-00979-8,whole-crop durum wheat; mean of 2022 and 2023
+Mantova,wheat,45.0944,10.7917,2022,EX,dual,0.41,0.419,,,PAR sensor,biomass,6.4,8.3,t DM/ha,305,160,assumed,0,10.1007/s10457-024-00979-8,whole-crop durum wheat; mean of 2022 and 2023
+Mantova,potato,45.1167,10.7833,2021,ST1,dual,0.135,0.20,,,modelled by authors,tuber,38.9,51.5,t/ha,75,190,assumed,1,10.1016/j.atech.2026.101989,marketable yield
+Mantova,potato,45.1167,10.7833,2022,ST1,dual,0.135,0.21,,,modelled by authors,tuber,29.9,38.0,t/ha,75,190,assumed,1,10.1016/j.atech.2026.101989,marketable yield
+Mantova,potato,45.1167,10.7833,2022,ST2,dual,0.41,0.423,,,modelled by authors,tuber,24.6,38.0,t/ha,75,190,assumed,1,10.1016/j.atech.2026.101989,marketable yield; panels enlarged with opaque film
+Mantova,potato,45.1167,10.7833,2023,ST2,dual,0.41,0.423,,,modelled by authors,tuber,16.1,27.4,t/ha,75,190,assumed,1,10.1016/j.atech.2026.101989,marketable yield; panels enlarged with opaque film
+Mantova,potato,45.1167,10.7833,2024,ST1,dual,0.135,0.204,,,modelled by authors,tuber,29.9,30.3,t/ha,75,190,assumed,1,10.1016/j.atech.2026.101989,marketable yield
+Mantova,potato,45.1167,10.7833,2024,ST1AT,dual,0.135,0.17,,,modelled by authors,tuber,32.7,30.3,t/ha,75,190,assumed,1,10.1016/j.atech.2026.101989,marketable yield; anti-tracking during tuber initiation (May)
+Monticelli,soybean,45.0694,9.9278,2021,AV1,dual,,0.27,,,modelled by authors,grain,614,667,g/m2,119,270,article,1,10.3390/horticulturae8121160,
+Monticelli,soybean,45.0694,9.9278,2021,AV2,dual,,0.16,,,modelled by authors,grain,697,667,g/m2,119,270,article,1,10.3390/horticulturae8121160,
+Monticelli,soybean,45.0694,9.9278,2021,AV3,dual,,0.09,,,modelled by authors,grain,636,667,g/m2,119,270,article,1,10.3390/horticulturae8121160,
+Monticelli,soybean,45.0694,9.9278,2021,AV4,dual,,0.18,,,modelled by authors,grain,588,667,g/m2,119,270,article,1,10.3390/horticulturae8121160,
