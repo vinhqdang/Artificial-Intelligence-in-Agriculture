@@ -23,7 +23,7 @@ b = fig.add_axes([0.41, 0.25, 0.26, 0.55]); names = ["standard\ntracking", "writ
 b.bar(names, vals, color=["#9ca3af", "#93c5fd", "#1d4ed8", "#4a3aa7"], width=0.65); b.set_ylim(1.0, 1.36); b.set_ylabel("Land-equivalent ratio", fontsize=6.5)
 for i, v in enumerate(vals): b.text(i, v + 0.006, f"{v:.2f}", ha="center", fontsize=6.5)
 b.spines[["top", "right"]].set_visible(False); b.tick_params(axis="y", labelsize=6); b.tick_params(axis="x", labelsize=5.2)
-fig.text(0.535, 0.90, "Timing by crop is enough", ha="center", fontsize=7, fontweight="bold")
+fig.text(0.535, 0.90, "Equal LER with two dates", ha="center", fontsize=7, fontweight="bold")
 fig.text(0.535, 0.03, "simulation, 90% mean yield", ha="center", fontsize=5.8, style="italic")
 # panel 3: compliance for responses inside and outside the calibration set
 d = pd.read_csv(f"{ROOT}/results/rev_design_E2.csv", dtype={"rule": str}).set_index(["kind", "rule"]).compliance; q = pd.read_csv(f"{ROOT}/results/rev_conformal.csv"); q = q[(~q.envelope) & (q.unit == "pair") & np.isclose(q.alpha, 0.1)].set_index("kind").compliance

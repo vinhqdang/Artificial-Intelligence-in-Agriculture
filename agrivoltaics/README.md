@@ -4,7 +4,7 @@ Code, data pipeline and manuscript of a study prepared for *Smart Agricultural T
 
 A differentiable simulator (solar geometry, single-axis trackers with backtracking, PV output, light at the crop, soil water, SIMPLE crop model with a shade penalty around flowering) is used to train a neural controller (SALS, simulation-trained adaptive light sharing) that decides every day how much light the modules leave to the crop. It is compared with standard tracking, written rules and optimised schedules. The array density of a site is chosen from its 2001-2014 seasons so that the mean yield stays at 90 % of the open field, and results are for the years 2015-2019 of 222 crop-site pairs held out in three spatial splits (400 pairs in total; wheat, rice, maize, soybean, potato).
 
-Main result: sharing light according to crop phenology raises the land-equivalent ratio from 1.10 to 1.26, optimised schedules reach 1.30-1.31, and a window with two dates per crop reaches the same land-equivalent ratio as the neural controller. @@REP@@
+Main result: sharing light according to crop phenology raises the land-equivalent ratio from 1.10 to 1.26, optimised schedules reach 1.30-1.31, and a window with two dates per crop reaches the same land-equivalent ratio as the neural controller. A replication on the seasons 2020-2024 with a protocol fixed in advance gave the same result.
 
 ## Layout
 

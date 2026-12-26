@@ -5,12 +5,13 @@ Table~\ref{tab:s-tuned} lists the tuned schedules. The three CMA-ES searches of 
 
 \input{tables/s_tuned}
 
-Table~\ref{tab:s-blocks} repeats the contrasts for four units of resampling. Resampling single pairs gives intervals that are up to about 40\% narrower than resampling blocks. Table~\ref{tab:s-splits} gives the contrasts between SALS and the optimised schedules by split and by training seed, and Table~\ref{tab:s-equivalence} the equivalence tests. Table~\ref{tab:s-groups} shows results by crop and region.
+Table~\ref{tab:s-blocks} repeats the contrasts for four units of resampling. Resampling single pairs gives intervals that are up to about 40\% narrower than resampling blocks. Table~\ref{tab:s-splits} gives the contrasts between SALS and the optimised schedules by split and by training seed, and Table~\ref{tab:s-equivalence} the equivalence tests. Table~\ref{tab:s-groups} shows results by crop and region, and Table~\ref{tab:s-replicationcrop} the differences by crop in the replication on the seasons 2020--2024.
 
 \input{tables/s_blocks}
 \input{tables/s_splits}
 \input{tables/s_equivalence}
 \input{tables/s_groups}
+\input{tables/s_replicationcrop}
 
 \subsection{Resolution of the density grid}\label{sec:s-resolution}
 The step of the density grid changes the level of the results and not the differences (Table~\ref{tab:s-resolution}). A coarse grid rounds the density down, so that with a step of 0.05 the retention is 0.915 instead of 0.902 and the LER lower by 0.03. The differences between controllers change by at most 0.002. Interpolation between densities 0.025 apart reproduces the direct simulation at a step of 0.005.
@@ -18,7 +19,7 @@ The step of the density grid changes the level of the results and not the differ
 \input{tables/s_resolution}
 
 \subsection{Climate, floor and other settings}\label{sec:s-settings}
-Tables~\ref{tab:s-climates} and~\ref{tab:s-settings} repeat the comparison for other climates and settings. @@CWSET@@ The advantage of SALS over the CMA-ES schedule lies between 0.004 and 0.020 and grows with the accepted yield loss and the rotation limit. The stress rule does not gain under warming: its LER stays at 1.21 while that of the other rules rises. Forecast errors up to three times the assumed size change nothing, which shows that SALS makes little use of the forecasts. In the ablation a network without soil-water, aridity and forecast inputs, and one trained on the baseline climate only, reach the same LER (Table~\ref{tab:s-ablation}). This rests on one split and one training seed and is too little to conclude that adaptation to weather has no value. Calibrating the crop to the calendar with all seasons instead of those up to 2014 has no effect. The rows for forecast errors and rotation limits use one training seed of SALS.
+Tables~\ref{tab:s-climates} and~\ref{tab:s-settings} repeat the comparison for other climates and settings. The crop-specific window stays close to SALS in all of them: the difference lies between $-0.003$ and $+0.005$, and only for a floor of 0.80 is SALS clearly ahead (0.005, interval 0.002 to 0.011). The advantage of SALS over the CMA-ES schedule lies between 0.004 and 0.020 and grows with the accepted yield loss and the rotation limit. The stress rule does not gain under warming: its LER stays at 1.21 while that of the other rules rises. Forecast errors up to three times the assumed size change nothing, which shows that SALS makes little use of the forecasts. In the ablation a network without soil-water, aridity and forecast inputs, and one trained on the baseline climate only, reach the same LER (Table~\ref{tab:s-ablation}). This rests on one split and one training seed and is too little to conclude that adaptation to weather has no value. Calibrating the crop to the calendar with all seasons instead of those up to 2014 has no effect. The rows for forecast errors and rotation limits use one training seed of SALS.
 
 Seasons with an open-field yield below 0.2\,t\,ha$^{-1}$ are left out of retention, because a ratio to a yield near zero has no meaning. In the baseline climate this concerns 30 test seasons, of wheat, rice and potato, and no pair loses all its test seasons; under warming of 1.5, 2 and 3\,\textdegree C one, two and three rice pairs do and drop out (Table~\ref{tab:s-failures}). Thresholds from 0.05 to 1\,t\,ha$^{-1}$ change the differences between controllers by less than 0.005.
 

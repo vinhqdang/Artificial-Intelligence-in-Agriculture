@@ -1,6 +1,6 @@
 Highlights
 - Light sharing allows 2.6 times denser solar trackers at a 90% mean yield floor.
-- A neural controller equals a window with two dates per crop (LER 1.31).
-- The neural controller loses if the crop is sensitive to shade later than assumed.
-- In 20 field comparisons the simulator underestimates yield retention by 0.10.
+- Two dates per crop reach the same land-equivalent ratio as a neural controller.
+- The result held in a pre-specified replication on five later growing seasons.
+- Yield falls below 90% in 42-44% of seasons although the mean target is met.
 - Design margins often fail for shade responses not used in their calibration.

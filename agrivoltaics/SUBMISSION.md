@@ -79,9 +79,9 @@ Open items before submitting:
 - All three submissions so far (AIA-D-26-01992, AGSY-D-26-04991, COMPAG-D-26-11872) were returned without external review.
 
 ## Fourth submission: Smart Agricultural Technology (package ready, not submitted)
-- Package: `agrivoltaics/submission_SmartAgriculturalTechnology/` (cover letter, abstract, highlights, graphical abstract, LaTeX source zip, manuscript PDF 32 pages, supplement PDF 34 pages, separate figure files, title/abstract/keywords text).
+- Package: `agrivoltaics/submission_SmartAgriculturalTechnology/` (cover letter, abstract, highlights, graphical abstract, LaTeX source zip, manuscript PDF 37 pages, supplement PDF 37 pages, separate figure files, title/abstract/keywords text).
 - Format per the guide for authors: abstract within 250 words, 7 keywords, 5 highlights of at most 85 characters, numbered references with abbreviated journal names, single anonymised review, research data Option B. The journal is open access and charges an article publishing charge.
-- Field trials: the simulator is tested, without refitting, against 20 yield comparisons from four published trials under solar trackers. It underestimates yield retention by 0.10 on average (RMSE 0.15 against 0.14 for proportional loss).
+- Field trials: the simulator is tested, without refitting, against 20 yield comparisons from four published trials under solar trackers. It underestimates yield retention by 0.09 on average (RMSE 0.15 against 0.14 for proportional loss).
 - Major revision after a pre-submission reviewer report (Major Revision). All tables were computed again under one protocol (`src/pooled.py`, `src/components.py`, `run_revision_eval.sh`; tables by `src/make_tables.py`):
   - Unit of analysis: 222 distinct held-out crop-site pairs, averaged over splits and training seeds; intervals from a bootstrap of 10-degree blocks; equivalence tests.
   - Density step 0.005 instead of 0.05, density chosen from 2001-2014 and judged on 2015-2019; comparisons repeated for four climates and other settings.
@@ -89,8 +89,15 @@ Open items before submitting:
   - Main result: the neural controller (LER 1.311) beats one schedule for all crops (1.302) by 0.009 and is equivalent to the crop-specific window (1.311). The ranking was repeated under 32 shade responses.
   - Design margins and the design network are calibrated only on seasons up to 2014.
   - Dropped from the paper: feedback controllers, controllers conditioned on the floor, chance-constrained training, ensemble E1.
+- Second revision after a further pre-submission report (Major Revision):
+  - New title: "When does learning improve agrivoltaic tracker control? A comparison with optimised crop-specific schedules under yield constraints". The packages of the earlier submissions keep the old title.
+  - Maize trial: the two module layouts are separate treatments and the actual planting and harvest dates are used (wheat too); the conclusions of the validation did not change.
+  - Replication on the seasons 2020-2024 with controllers and densities frozen. The protocol (`REPLICATION_PROTOCOL_2020_2024.md`) was committed before the seasons were simulated. All its predictions held.
+  - Ranking under 32 shade responses reported for three cases: density designed again, density of the main analysis kept, one array for both controllers.
+  - Added: light-budget rule with memory, severity of the misses, paired cost comparison, crop-specific window in all sensitivity runs and in the simulations at the trial sites, predictions from the mean of the response curves.
+  - The claim that there is no practical reason to prefer the network was removed: its net value is higher under the assumed costs.
 - Open items before submitting:
-  - PENDING (Springer Nature platform is down worldwide): check the maize (Sanchez et al. 2026) and durum wheat (Dal Pra et al. 2024) numbers in the original articles when the platform is back; until then they come from the extraction tables of a review, and the manuscript says so. The potato (Colauzzi et al. 2026) and soybean articles have been checked; planting and harvest dates and irrigation of potato were corrected and the comparison was run again.
+  - PENDING (Springer Nature platform is down worldwide): check the maize (Sanchez et al. 2026; planting dates of 2019, 2021 and 2022, shading of the two layouts and the note on the cultivar are taken from the reviewer report) and durum wheat (Dal Pra et al. 2024) numbers in the original articles when the platform is back; until then they come from the extraction tables of a review, and the manuscript says so. The potato (Colauzzi et al. 2026) and soybean articles have been checked; planting and harvest dates and irrigation of potato were corrected and the comparison was run again.
   - Declaration of generative AI use: added before the reference list (support for coding and writing). The template of the guide has a field for the name of the tool; no name is given.
   - Full postal address of the affiliation on the title page.
   - Article publishing charge: check the amount and the funding.

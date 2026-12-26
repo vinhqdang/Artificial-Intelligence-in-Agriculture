@@ -15,12 +15,13 @@ bud() { python3 -c "
 import json; d=json.load(open('results/budget_tuning_split$1.json')); print(','.join(f'{x:g}' for x in d['window']+d['target']))"; }
 cwin() { python3 -c "
 import json; d=json.load(open('results/crop_window_split$1.json')); print(','.join(f'{x:g}' for x in d['a']+d['b']))"; }
+cum() { python3 -c "import sys; sys.path.insert(0,'src'); import pooled as Q; print(Q.spec('cumbudget', $1))"; }   # needs src/tune_cumulative.py
 for sp in 0 1 2; do R[$sp]=ramp:$(ramp $sp); W[$sp]=window:$(win $sp); B[$sp]=budget:$(bud $sp); done
 C="python3 src/components.py"
 {
   for m in static phenology seasonal seasonal_calendar seasonal_physio stress; do echo "$C u $m"; done
   for sp in 0 1 2; do for m in ${R[$sp]} ${W[$sp]} ${B[$sp]} net:sals_s${sp}_seed0 net:sals_s${sp}_seed1 net:sals_s${sp}_seed2; do echo "$C $sp $m"; done; done
-  for sp in 0 1 2; do echo "$C $sp cropwindow:$(cwin $sp)"; done
+  for sp in 0 1 2; do echo "$C $sp cropwindow:$(cwin $sp)"; echo "$C $sp $(cum $sp)"; done
   echo "$C 0 net:abl_nostress"; echo "$C 0 net:abl_baseonly"; echo "$C 0 net:rob2_s0"
   echo "$C u phenology step=0.005"
   for sp in 0 1 2; do for m in ${R[$sp]} net:sals_s${sp}_seed0 net:sals_s${sp}_seed1 net:sals_s${sp}_seed2; do echo "$C $sp $m step=0.005"; done; done
