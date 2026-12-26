@@ -79,7 +79,7 @@ Open items before submitting:
 - All three submissions so far (AIA-D-26-01992, AGSY-D-26-04991, COMPAG-D-26-11872) were returned without external review.
 
 ## Fourth submission: Smart Agricultural Technology (package ready, not submitted)
-- Package: `agrivoltaics/submission_SmartAgriculturalTechnology/` (cover letter, abstract, highlights, graphical abstract, LaTeX source zip, manuscript PDF 37 pages, supplement PDF 37 pages, separate figure files, title/abstract/keywords text).
+- Package: `agrivoltaics/submission_SmartAgriculturalTechnology/` (cover letter, abstract, highlights, graphical abstract, LaTeX source zip, manuscript PDF 40 pages, supplement PDF 39 pages, separate figure files, title/abstract/keywords text).
 - Format per the guide for authors: abstract within 250 words, 7 keywords, 5 highlights of at most 85 characters, numbered references with abbreviated journal names, single anonymised review, research data Option B. The journal is open access and charges an article publishing charge.
 - Field trials: the simulator is tested, without refitting, against 20 yield comparisons from four published trials under solar trackers. It underestimates yield retention by 0.09 on average (RMSE 0.15 against 0.14 for proportional loss).
 - Major revision after a pre-submission reviewer report (Major Revision). All tables were computed again under one protocol (`src/pooled.py`, `src/components.py`, `run_revision_eval.sh`; tables by `src/make_tables.py`):
