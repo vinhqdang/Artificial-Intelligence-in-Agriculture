@@ -13,6 +13,7 @@ Stress rule & except on days with forecast heat or dry soil & --\\
 Phenology rule & $0.05<\mathrm{TT}<1$ & --\\
 Light-budget rule & in the tuned window, as far as a daily light target needs & 2 + 1 target per crop\\
 Tuned window & $a<\mathrm{TT}<b$ & 2 parameters, grid search\\
+Crop-specific window & $a_c<\mathrm{TT}<b_c$ for each crop $c$ & 2 parameters per crop, grid search\\
 CMA-ES schedule & ramp up, level, ramp down in TT & 5 parameters, CMA-ES\\
 SALS & neural network of crop, soil, weather and design inputs & 5441 weights, gradient descent\\
 \bottomrule
