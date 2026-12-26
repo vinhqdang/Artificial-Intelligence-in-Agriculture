@@ -55,10 +55,10 @@ Forecasts are perturbed with random errors, independently every day: Gaussian wi
 
 For site-season $i$ with open-field yield $Y^{\mathrm{open}}_i$, let $r_i=Y_i/Y^{\mathrm{open}}_i$ be the yield retention and $e_i=E_i/E_{\mathrm{PV},i}$ the electricity relative to a conventional PV plant. Training minimises the penalised objective
 \begin{equation}
-\mathcal{L}(\omega)=\mathbb{E}_{i\sim\mathcal{B}}\Big[-e_i+\mu_1\max\{0,\rho-r_i\}+\mu_2\max\{0,\rho-r_i\}^2\Big],\quad \rho=0.9,\;\mu_1=5,\;\mu_2=30,
+\mathcal{L}(\omega)=\mathbb{E}_{i\sim\mathcal{B}}\Big[-e_i+\mu_1\max\{0,\rho-r_i\}+\mu_2\max\{0,\rho-r_i\}^2\Big],
 \label{eq:loss}
 \end{equation}
-which combines a hinge and a quadratic penalty for the yield-retention floor $\rho$. Because $r_i$ and $e_i$ are outputs of the differentiable simulator, the gradient of Eq.~\eqref{eq:loss} is obtained by automatic differentiation of the implemented simulator, that is, by back-propagation through the 365 daily steps of every season (back-propagation through time). This is the key difference from reinforcement learning with black-box simulators \citep{gautron2022}, which estimates gradients from sampled returns.
+with $\rho=0.9$, $\mu_1=5$ and $\mu_2=30$, which combines a hinge and a quadratic penalty for the yield-retention floor $\rho$. Because $r_i$ and $e_i$ are outputs of the differentiable simulator, the gradient of Eq.~\eqref{eq:loss} is obtained by automatic differentiation of the implemented simulator, that is, by back-propagation through the 365 daily steps of every season (back-propagation through time). This is the key difference from reinforcement learning with black-box simulators \citep{gautron2022}, which estimates gradients from sampled returns.
 
 Each minibatch contains 512 pair-seasons, each simulated as a rainfed and an irrigated sub-field, drawn from one of the four climates in turn. Seasons with a failed open-field crop ($Y^{\mathrm{open}}<0.2$\,t\,ha$^{-1}$) are excluded from training and evaluation. The network is fine-tuned through the simulator with Adam \citep{kingma2015} (learning rate $10^{-3}$, cosine decay, gradient-norm clipping at 1) for 300 steps. Growth-stage logistic functions are evaluated in a numerically stable form, so that gradients remain finite even under extreme heat.
 

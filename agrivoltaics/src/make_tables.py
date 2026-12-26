@@ -89,20 +89,20 @@ RN = {"proportional growth (main)": "Proportional growth (main analysis)", "cali
 
 @table
 def r_ranking():
-    d = rd("rev_ranking"); d = d[d.how == "designed"]; L = rd("rev_ranking_ler").set_index(["kind", "response"]); C = [("CMA-ES schedule", "Standard tracking"), ("CMA-ES schedule", "Seasonal, simulated maturity"), ("CMA-ES schedule", "Phenology rule"), ("SALS", "CMA-ES schedule"), ("SALS", "Crop-specific window")]; rows = []
+    d = rd("rev_ranking"); d = d[d.how == "designed"]; L = rd("rev_ranking_ler").set_index(["kind", "response"]); C = [("CMA-ES schedule", "Standard tracking"), ("CMA-ES schedule", "Phenology rule"), ("SALS", "CMA-ES schedule"), ("SALS", "Crop-specific window")]; rows = []
     def line(k, r, name):
         z = d[(d.kind == k) & (d.response == r)]; o = [name, f(L.loc[(k, r), "CMA-ES schedule"])]
         for a, b in C: q = z[(z.a == a) & (z.b == b)].iloc[0]; o.append(f"{f(q['diff'], 3, True)} ({ci(q)})")
         return o
     for k, t in (("fixed", "Fixed responses"), ("window", "Critical period of the harvest index")):
-        rows.append(sub(t, 7)); rows += [line(k, r, RN.get(r, r.replace("-0", "--0").replace("window ", "period ").capitalize())) for r in d[d.kind == k].response.unique()]
-    rows.append(sub("Ensembles: mean (smallest to largest) over the 12 members", 7))
+        rows.append(sub(t, 6)); rows += [line(k, r, RN.get(r, r.replace("-0", "--0").replace("window ", "period ").capitalize())) for r in d[d.kind == k].response.unique()]
+    rows.append(sub("Ensembles: mean (smallest to largest) over the 12 members", 6))
     for k in ("E2", "E3"):
         z = d[d.kind == k]; l = L.loc[k]["CMA-ES schedule"]; o = [k, f"{f(l.mean())} ({f(l.min())}--{f(l.max())})"]
         for a, b in C: q = z[(z.a == a) & (z.b == b)]["diff"]; o.append(f"{f(q.mean(), 3, True)} ({f(q.min(), 3, True)} to {f(q.max(), 3, True)})")
         rows.append(o)
-    put("r_ranking", "Ranking of the controllers when the shade response changes. The controllers are those trained and tuned under the main response; the density is designed again under each response. LER of the CMA-ES schedule and differences in LER, with 95\\% block-bootstrap intervals for the single responses.", "tab:r-ranking", "lcccccc",
-        [r" & & \multicolumn{3}{c}{CMA-ES schedule minus} & \multicolumn{2}{c}{SALS minus}", r"\cmidrule(lr){3-5}\cmidrule(lr){6-7}", "Shade response & LER & Standard tracking & Seasonal, simulated maturity & Phenology rule & CMA-ES schedule & Crop-specific window"], rows, size=r"\scriptsize")
+    put("r_ranking", "Ranking of the controllers when the shade response changes. The controllers are those trained and tuned under the main response; the density is designed again under each response. LER of the CMA-ES schedule and differences in LER, with 95\\% block-bootstrap intervals for the single responses.", "tab:r-ranking", "lccccc",
+        [r" & & \multicolumn{2}{c}{CMA-ES schedule minus} & \multicolumn{2}{c}{SALS minus}", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}", "Shade response & LER & Standard tracking & Phenology rule & CMA-ES schedule & Crop-specific window"], rows, size=r"\scriptsize")
 
 
 def rule_name(r): return {"0.900": "Mean response, floor 0.90", "response known": "True response known"}.get(r, f"Margin: floor {r[:4]}")

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Effect of the step of the density grid. GCR and retention are those of the CMA-ES schedule.}\label{tab:s-resolution}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{3}{c}{LER} & & & \multicolumn{2}{c}{Difference in LER (95\% interval)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){7-8}
+Step & SALS & CMA-ES & Phenology & GCR & Retention & SALS $-$ CMA-ES & CMA-ES $-$ phenology\\
+\midrule
+\multicolumn{8}{l}{\emph{Every density simulated}}\\
+0.05 & 1.279 & 1.272 & 1.231 & 0.173 & 0.915 & $+$0.0072 ($+$0.0019 to $+$0.0130) & $+$0.0408 ($+$0.0264 to $+$0.0564)\\
+0.025 & 1.297 & 1.288 & 1.249 & 0.184 & 0.908 & $+$0.0086 ($+$0.0037 to $+$0.0137) & $+$0.0388 ($+$0.0243 to $+$0.0552)\\
+0.01 & 1.308 & 1.299 & 1.259 & 0.191 & 0.904 & $+$0.0086 ($+$0.0040 to $+$0.0137) & $+$0.0398 ($+$0.0254 to $+$0.0561)\\
+0.005 & 1.311 & 1.302 & 1.262 & 0.193 & 0.902 & $+$0.0086 ($+$0.0038 to $+$0.0138) & $+$0.0402 ($+$0.0256 to $+$0.0566)\\
+\multicolumn{8}{l}{\emph{Interpolated from densities 0.025 apart}}\\
+0.005 & 1.311 & 1.302 & 1.262 & 0.193 & 0.902 & $+$0.0087 ($+$0.0039 to $+$0.0138) & $+$0.0401 ($+$0.0256 to $+$0.0565)\\
+\bottomrule
+\end{tabular}}
+\end{table}

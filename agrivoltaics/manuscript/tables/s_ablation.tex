@@ -1,0 +1,13 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Ablation of SALS (split 0, one training seed).}\label{tab:s-ablation}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lccccc}
+\toprule
+Network & GCR & $e$ & Retention & Pairs at floor (\%) & LER\\
+\midrule
+All inputs, all climates & 0.195 & 0.412 & 0.899 & 47 & 1.311\\
+No soil-water, aridity, forecast inputs & 0.196 & 0.410 & 0.899 & 48 & 1.310\\
+Trained on baseline climate only & 0.193 & 0.412 & 0.899 & 49 & 1.311\\
+\bottomrule
+\end{tabular}}
+\end{table}
