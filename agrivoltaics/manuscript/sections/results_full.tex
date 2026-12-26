@@ -5,13 +5,12 @@ Table~\ref{tab:s-tuned} lists the tuned schedules. The three CMA-ES searches of 
 
 \input{tables/s_tuned}
 
-Table~\ref{tab:s-blocks} repeats the contrasts for four units of resampling. Resampling single pairs gives intervals that are up to about 40\% narrower than resampling blocks. Table~\ref{tab:s-splits} gives the contrasts between SALS and the optimised schedules by split and by training seed, and Table~\ref{tab:s-equivalence} the equivalence tests. Table~\ref{tab:s-groups} shows results by crop and region, and Table~\ref{tab:s-replicationcrop} the differences by crop in the replication on the seasons 2020--2024.
+Table~\ref{tab:s-blocks} repeats the contrasts for four units of resampling. Resampling single pairs gives intervals that are up to about 40\% narrower than resampling blocks. Table~\ref{tab:s-splits} gives the contrasts between SALS and the optimised schedules by split and by training seed, and Table~\ref{tab:s-equivalence} the equivalence tests. Table~\ref{tab:s-groups} shows results by crop and region.
 
 \input{tables/s_blocks}
 \input{tables/s_splits}
 \input{tables/s_equivalence}
 \input{tables/s_groups}
-\input{tables/s_replicationcrop}
 
 \subsection{Resolution of the density grid}\label{sec:s-resolution}
 The step of the density grid changes the level of the results and not the differences (Table~\ref{tab:s-resolution}). A coarse grid rounds the density down, so that with a step of 0.05 the retention is 0.915 instead of 0.902 and the LER lower by 0.03. The differences between controllers change by at most 0.002. Interpolation between densities 0.025 apart reproduces the direct simulation at a step of 0.005.
@@ -19,7 +18,7 @@ The step of the density grid changes the level of the results and not the differ
 \input{tables/s_resolution}
 
 \subsection{Climate, floor and other settings}\label{sec:s-settings}
-Tables~\ref{tab:s-climates} and~\ref{tab:s-settings} repeat the comparison for other climates and settings. The crop-specific window stays close to SALS in all of them: the difference lies between $-0.003$ and $+0.005$, and only for a floor of 0.80 is SALS clearly ahead (0.005, interval 0.002 to 0.011). The advantage of SALS over the CMA-ES schedule lies between 0.004 and 0.020 and grows with the accepted yield loss and the rotation limit. The stress rule does not gain under warming: its LER stays at 1.21 while that of the other rules rises. Forecast errors up to three times the assumed size change nothing, which shows that SALS makes little use of the forecasts. In the ablation a network without soil-water, aridity and forecast inputs, and one trained on the baseline climate only, reach the same LER (Table~\ref{tab:s-ablation}). This rests on one split and one training seed and is too little to conclude that adaptation to weather has no value. Calibrating the crop to the calendar with all seasons instead of those up to 2014 has no effect. The rows for forecast errors and rotation limits use one training seed of SALS.
+Tables~\ref{tab:s-climates} and~\ref{tab:s-settings} repeat the comparison for other climates and settings. The crop-specific window stays close to SALS in all of them: the difference lies between $-0.003$ and $+0.005$, and only for a floor of 0.80 is SALS clearly ahead (0.005, interval 0.002 to 0.011). The advantage of SALS over the CMA-ES schedule lies between 0.004 and 0.020 and grows with the accepted yield loss and the rotation limit. The stress rule does not gain under warming: its LER stays at 1.21 while that of the other rules rises. Forecast errors up to three times the assumed size change nothing, which shows that SALS makes little use of the forecasts. In the ablation a network without soil-water, aridity and forecast inputs, and one trained on the baseline climate only, reach the same LER (Table~\ref{tab:s-ablation}). This rests on one split and one training seed and is too little to conclude that adaptation to weather has no value. Calibrating the crop to the calendar with all seasons instead of those up to 2014 has no effect. The rows for forecast errors, rotation limits and rotation rates use one training seed of SALS. In the runs with a limited rotation rate the tracker follows the wanted hourly position by at most 60 or 30\textdegree{} per hour while the sun is up and takes its first position of the day before sunrise; the densities were designed again. Standard tracking is not affected. Light sharing loses because the turn from one side of the sun to the other at noon then passes through positions in which the modules cast the largest shadow.
 
 Seasons with an open-field yield below 0.2\,t\,ha$^{-1}$ are left out of retention, because a ratio to a yield near zero has no meaning. In the baseline climate this concerns 30 test seasons, of wheat, rice and potato, and no pair loses all its test seasons; under warming of 1.5, 2 and 3\,\textdegree C one, two and three rice pairs do and drop out (Table~\ref{tab:s-failures}). Thresholds from 0.05 to 1\,t\,ha$^{-1}$ change the differences between controllers by less than 0.005.
 
@@ -46,6 +45,10 @@ Table~\ref{tab:s-protocols} gives the difference between SALS and the two schedu
 
 \input{tables/s_protocols}
 
+Table~\ref{tab:s-samearray} shows what changes when SALS replaces the crop-specific window on the same array.
+
+\input{tables/s_samearray}
+
 \subsection{Electricity model}\label{sec:shade}
 We compared the plane-of-array irradiance with pvlib \citep{holmgren2018} (infinite sheds, isotropic sky, backtracking, the same hourly irradiance and sun position, 12 sites, all year). The simulated irradiance is 0.4\% above pvlib at $g=0.05$ and 0.7, 1.4, 2.1, 2.6 and 3.0\% above it at $g=0.1$, 0.2, 0.3, 0.4 and 0.5. The loss relative to a sparse array is therefore underestimated: 2.8\% instead of 4.4\% at $g=0.3$ and 6.3\% instead of 8.7\% at $g=0.5$. Table~\ref{tab:s-pvbias} shows the LER after a correction by the ratio of the two models and, as a sensitivity, by its square. The LER rises because the dense reference plant is corrected more than the arrays. The ratio was obtained for backtracking and is assumed to hold for light sharing. The bias of $-4.9$\% against PVGIS was not corrected.
 
@@ -63,6 +66,10 @@ Table~\ref{tab:s-belief} compares the design for the mean prediction of an ensem
 Table~\ref{tab:s-designcrop} gives the design rules by crop. One margin for all crops does not give the same protection to each: inside the ensemble a floor of 0.92 keeps between 73\% (soybean) and 92\% (rice) of the pairs. Under the fixed responses soybean, for which they lie inside the range of the ensemble, is protected best.
 
 \input{tables/s_designcrop}
+
+Table~\ref{tab:s-designwindow} repeats the main design rules with the crop-specific window. The shares of pairs at the floor differ from those with the CMA-ES schedule by at most 4 points.
+
+\input{tables/s_designwindow}
 
 Table~\ref{tab:s-conformal} gives the conformal margins by split and calibration unit, and Table~\ref{tab:s-conformalregion} the calibration without a region. Between two densities of the grid, retention rises with density for 5 to 6\% of the combinations of pair and member, by up to 0.016, because less light can mean less heat or drought stress. The loss of a pair, which is a share of members, nevertheless never increased with the margin. Table~\ref{tab:s-network} compares the design network with the margin.
 

@@ -126,6 +126,8 @@ def settings():
     for r in ("45", "60", "80"):
         x = pd.concat([Q.outcome(t, Q.design(t)).assign(method=m, split=sp, run=nm) for m, sp, nm, tag in Q.controllers(CORE + ["Standard tracking"], seeds=(0,))
                        for t in [Q.Grid(tag, nm, **({} if r == "60" else dict(suffix=f"_rot{r}"))).restrict(Q.held(sp))]]); add("rotation limit", float(r), by_pair(x))
+    for r in ("60", "30"):      # limit of the rotation between two hours (degrees per hour), density designed again
+        x = pd.concat([Q.outcome(t, Q.design(t)).assign(method=m, split=sp, run=nm) for m, sp, nm, tag in Q.controllers(CORE + ["Standard tracking"], seeds=(0,)) for t in [Q.Grid(tag, nm, suffix=f"_rate{r}").restrict(Q.held(sp))]]); add("rotation rate", float(r), by_pair(x))
     add("fixed array", 0, by_pair(evaluate(["fixed:0"]))); add("fixed array", 30, by_pair(evaluate(["fixed:30"])))
     for t in (0.05, 0.1, 0.2, 0.5, 1.0): add("minimum open-field yield", t, by_pair(evaluate(CORE + ["Standard tracking"], min_open=t)))
     add("preprocessing: 2001-2014", 0, by_pair(evaluate(CORE))); add("preprocessing: 2001-2019", 1, by_pair(evaluate(CORE, full=True)))
@@ -135,18 +137,22 @@ def settings():
     save(pd.DataFrame(rows), "settings")
 
 
-def severity():
-    """How far below the floor? Season-level retention at the designed densities; every pair has the same weight (its seasons, splits and seeds share it)."""
-    rows = []
+def severity(new=False):
+    """How far below the floor? Season-level retention at the designed densities; every pair has the same weight (its seasons, splits and seeds share it). new: seasons 2020-2024."""
+    from analysis_replication import recent
+    rows, dist = [], []
     for m in ["Standard tracking"] + CORE:
         z = []
         for _, sp, nm, tag in Q.controllers([m]):
-            t = Q.Grid(tag, nm).restrict(Q.held(sp)); r = Q.at(t.r, t.g, Q.design(t), Q.FINE, 1.0)[:, Q.TE]; k = ~np.isnan(r); z.append(pd.DataFrame(dict(site=np.repeat(t.sites, r.shape[1])[k.ravel()], r=r.ravel()[k.ravel()])))
-        z = pd.concat(z); z["w"] = 1 / z.groupby("site").r.transform("size"); z["w"] /= z.w.sum(); z = z.sort_values("r"); cw = z.w.cumsum().values; r, w = z.r.values, z.w.values
+            t = Q.Grid(tag, nm).restrict(Q.held(sp)); ix = Q.design(t); t = recent(tag, nm).restrict(Q.held(sp)) if new else t; r = Q.at(t.r, t.g, ix, Q.FINE, 1.0)[:, slice(None) if new else Q.TE]; k = ~np.isnan(r); z.append(pd.DataFrame(dict(site=np.repeat(t.sites, r.shape[1])[k.ravel()], r=r.ravel()[k.ravel()])))
+        z = pd.concat(z); z["w"] = 1 / z.groupby("site").r.transform("size"); z["w"] /= z.w.sum(); z = z.sort_values("r"); cw = z.w.cumsum().values; dist.append(z.assign(method=m)); r, w = z.r.values, z.w.values
         q = lambda p: float(r[np.searchsorted(cw, p)]); tail = lambda p: float((r * np.clip(np.minimum(cw, p) - (cw - w), 0, None)).sum() / p); b = r < RHO - 1e-9
         pr = z.assign(p=z.r * z.w).groupby("site")[["p", "w"]].sum(); pr = (pr.p / pr.w).values
         rows.append(dict(method=m, seasons=len(z), median=q(.5), p5=q(.05), p10=q(.10), below_90=w[b].sum() * 100, below_80=w[r < .8].sum() * 100, below_70=w[r < .7].sum() * 100, shortfall_if_missed=float((w * (RHO - r))[b].sum() / w[b].sum()), worst10=tail(.10), pair_p5=np.quantile(pr, .05), pairs_below_80=(pr < .8).mean() * 100, pairs_below_85=(pr < .85).mean() * 100))
-    save(pd.DataFrame(rows), "severity")
+    n = "severity" + ("_recent" if new else ""); save(pd.DataFrame(rows), n); pd.concat(dist).to_parquet(f"{RES}/rev_{n}_seasons.parquet", index=False)
+
+
+def severity_recent(): severity(True)
 
 
 def failures():
@@ -166,5 +172,5 @@ def failures():
 
 
 if __name__ == "__main__":
-    for part in sys.argv[1:] or ["main", "resolution", "climates", "settings", "severity", "failures"]:
+    for part in sys.argv[1:] or ["main", "resolution", "climates", "settings", "severity", "severity_recent", "failures"]:
         globals()[part]()

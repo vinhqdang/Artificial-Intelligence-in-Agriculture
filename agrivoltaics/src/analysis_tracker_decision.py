@@ -196,6 +196,18 @@ for label, pred in [("recalibrated slope", recal_pred), ("mean of other trials",
         "slope_b": np.nan,
     })
 
+# The same with whole locations left out: the wheat and the potato trial share the plant near Mantova.
+loc = df["trial"].to_numpy()
+pred_s, pred_m = np.full(len(df), np.nan), np.full(len(df), np.nan)
+for place in dict.fromkeys(loc):
+    held, train = loc == place, loc != place
+    b = float(np.sum(shade[train] * (1 - obs[train])) / np.sum(shade[train] ** 2))
+    pred_s[held], pred_m[held] = 1 - b * shade[held], float(np.mean(obs[train]))
+    loo_rows.append({"row_type": "slope b, location out", "dropped_trial": place, "predictor": "", "n": int(held.sum()), "rmse": np.nan, "bias": np.nan, "slope_b": b})
+for label, pred in [("recalibrated slope, location out", pred_s), ("mean of other locations", pred_m)]:
+    e = pred - obs
+    loo_rows.append({"row_type": label, "dropped_trial": f"pooled over {len(set(loc))} held-out locations", "predictor": label, "n": len(e), "rmse": float(np.sqrt(np.mean(e ** 2))), "bias": float(np.mean(e)), "slope_b": np.nan})
+
 loo = pd.DataFrame(loo_rows)
 loo.to_csv(RES / f"tracker_loo{SUF}.csv", index=False)
 

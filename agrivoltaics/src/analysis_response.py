@@ -1,5 +1,5 @@
 """Dependence of controller ranking and of the density design on the shade response (protocol: pooled.py).
-Usage: python analysis_response.py [ranking] [rank_protocols] [design] [conformal] [network]. Outputs: results/rev_*.csv
+Usage: python analysis_response.py [ranking] [rank_protocols] [margins] [same_array] [design] [design_window] [conformal] [network]. Outputs: results/rev_*.csv
 
 Responses: the main response (proportional growth, c = 0, with the harvest-index penalty), the 12 members of ensembles E2 and E3, three further fixed responses
 (calibrated, field-fitted, harsh) and variants of the critical window. The controllers were trained or tuned under the main response only."""
@@ -46,6 +46,53 @@ def rank_protocols():
     save(pd.DataFrame(rows), "protocols"); save(pd.DataFrame(ex), "protocols_excluded")
 
 
+def margins():
+    """Number of the 32 responses under which the 90 % interval of rank_protocols lies within +-delta, for several margins delta."""
+    d = pd.read_csv(f"{RES}/rev_protocols.csv"); w = np.maximum(-d.lo90, d.hi90)
+    save(pd.concat([d.assign(margin=m, equivalent=w < m).groupby(["b", "how", "margin"]).agg(equivalent=("equivalent", "sum"), responses=("equivalent", "size")).reset_index() for m in (0.0025, 0.005, 0.01, 0.02)]), "protocols_margins")
+
+
+def same_array():
+    """What changes for the operator when the crop-specific window is replaced by SALS on the same array (density designed for the window under the main response)?
+    Season by season; every pair has the same weight (its seasons, splits and training seeds share it). Main response in both periods, and all 32 responses in 2015-2019."""
+    from analysis_replication import recent
+    main = FIXED["proportional growth (main)"]; allr = [(k, r) for k, r in FIXED.items()] + [(k, r) for k, r in WINDOWS.items()] + [(f"{e} member {i}", r) for e in ENS for i, r in enumerate(ENS[e])]
+    runs = [(sp, s, f"net:sals_s{sp}_seed{s}") for sp in Q.SPLITS for s in range(3)]; ix = {sp: Q.design(Q.Grid(sp, Q.spec("cropwindow", sp), resp=main).restrict(Q.held(sp))) for sp in Q.SPLITS}
+    def seasons(get, cols):
+        out = []
+        for sp, s, n in runs:
+            w, t = get(sp, Q.spec("cropwindow", sp)).restrict(Q.held(sp)), get(sp, n).restrict(Q.held(sp)); v = {f"{k}{i}": Q.at(getattr(x, k), x.g, ix[sp], FINE, 1.0 if k == "r" else 0.0)[:, cols] for i, x in ((0, w), (1, t)) for k in ("r", "e", "elec")}
+            ny = v["r0"].shape[1]; out.append(pd.DataFrame(dict(site=np.repeat(w.sites, ny), split=sp, seed=s, year=np.tile(np.arange(ny), len(w.sites)), **{k: x.ravel() for k, x in v.items()})))
+        return pd.concat(out).dropna(subset=["r0", "r1"])
+    def pairs(z):
+        g = z.groupby(["site", "split", "seed"]); m = g[["r0", "r1", "e0", "e1", "elec0", "elec1"]].mean(); a, b = z.r0 >= RHO, z.r1 >= RHO
+        for k, v in (("s0", a), ("s1", b), ("lost", a & ~b), ("won", ~a & b), ("low0", z.r0 < .8), ("low1", z.r1 < .8)): m[k] = (v * 100.0).groupby([z.site, z.split, z.seed]).mean()
+        A, B = m.r0 >= RHO, m.r1 >= RHO
+        for k, v in (("p0", A), ("p1", B), ("plost", A & ~B), ("pwon", ~A & B)): m[k] = v * 100.0
+        for i in "01": m["ler" + i] = m["r" + i] + m["e" + i]
+        return m.groupby(["site", "split"]).mean().groupby("site").mean()
+    def tails(z, w):
+        """Mean shortfall of the seasons that miss the floor, and mean of the worst 10 % of seasons, for season weights w."""
+        o = []
+        for c in ("r0", "r1"):
+            r = z[c].values; b = r < RHO - 1e-9; o.append((w * (RHO - r))[b].sum() / w[b].sum()); j = np.argsort(r); cw = np.cumsum(w[j]) / w.sum(); o.append((r[j] * np.clip(np.minimum(cw, .1) - (cw - w[j] / w.sum()), 0, None)).sum() / .1)
+        return np.array([o[0], o[2], o[1], o[3]])
+    rows, al = [], []
+    base = seasons(lambda t, n: Q.Grid(t, n, resp=main), Q.TE)
+    for lab, z in (("2015-2019", base), ("2020-2024", seasons(recent, slice(None)))):
+        p = pairs(z); cl = Q.blocks(p.index.values, 10)
+        for k, n in (("ler", "LER"), ("elec", "electricity"), ("r", "retention"), ("s", "seasons at the floor"), ("p", "pairs at the floor"), ("low", "seasons below 0.80")):
+            d = p[k + "1"] - p[k + "0"]; q = np.quantile(Q.boot(d.values, cl), [.025, .975]); rows.append(dict(seasons=lab, metric=n, window=p[k + "0"].mean(), sals=p[k + "1"].mean(), diff=d.mean(), lo95=q[0], hi95=q[1], pairs=len(p)))
+        for k, n in (("lost", "seasons: window keeps the floor, SALS misses it"), ("won", "seasons: window misses the floor, SALS keeps it"), ("plost", "pairs: window keeps the floor, SALS misses it"), ("pwon", "pairs: window misses the floor, SALS keeps it")):
+            q = np.quantile(Q.boot(p[k].values, cl), [.025, .975]); rows.append(dict(seasons=lab, metric=n, diff=p[k].mean(), lo95=q[0], hi95=q[1], pairs=len(p)))
+        w = 1 / z.groupby("site").r0.transform("size").values; t = tails(z, w); u, kk = np.unique(Q.blocks(z.site.values, 10), return_inverse=True); rng = np.random.default_rng(0); B = np.array([tails(z, w * np.bincount(rng.integers(0, len(u), len(u)), minlength=len(u))[kk]) for _ in range(1000)])
+        for n, i in (("mean shortfall when missed", 0), ("mean of the worst 10 % of seasons", 2)): q = np.quantile(B[:, i + 1] - B[:, i], [.025, .975]); rows.append(dict(seasons=lab, metric=n, window=t[i], sals=t[i + 1], diff=t[i + 1] - t[i], lo95=q[0], hi95=q[1], pairs=len(p)))
+    save(pd.DataFrame(rows), "same_array")
+    for n, r in allr:
+        p = pairs(seasons(lambda t, k: Q.Grid(t, k, resp=r), Q.TE)); m = p.mean(); al.append(dict(response=n, **{f"d_{k}": m[k + "1"] - m[k + "0"] for k in ("ler", "e", "r", "s", "p", "low")}, lost=m.lost, won=m.won, plost=m.plost, pwon=m.pwon))
+    save(pd.DataFrame(al), "same_array_responses")
+
+
 def ranking():
     """SALS against the optimised schedule and the written rule when the crop follows another response, with the density designed under that response."""
     rows, pr = [], []
@@ -73,8 +120,8 @@ def ranking():
 # ------------------------------------------------------------------------------------------------- design under response uncertainty
 class Unit:
     """Retention tables of the design controller on the held-out pairs of one split, for any response. years: masks of the design and of the judged seasons."""
-    def __init__(self, sp, years=EVAL):
-        self.sp, self.name, self.c, self.years = sp, Q.spec("ramp", sp), {}, years
+    def __init__(self, sp, years=EVAL, ctrl="ramp"):
+        self.sp, self.name, self.c, self.years = sp, Q.spec(ctrl, sp), {}, years
     def belief(self, R, by="prediction"):
         """History retention expected by a designer who holds the members R equally likely: the mean of their predicted retention curves; by="parameter": the
         prediction with the mean parameters (sensitivity). The two differ because the yield contains the product of c and h."""
@@ -96,11 +143,11 @@ def result(truth, ix):
     return r, l, np.where(ix < 0, 0.0, FINE[np.maximum(ix, 0)])
 
 
-def units(ens="E2", years=EVAL, by="prediction"):
+def units(ens="E2", years=EVAL, by="prediction", ctrl="ramp"):
     """One row per (split, pair, true response, design): in-ensemble truths are held-out members, the belief is the mean prediction of the other 11; for the fixed responses that of all 12."""
     out = []; M = ENS[ens]
     for sp in Q.SPLITS:
-        U = Unit(sp, years); cases = [("held-out member", str(k), M[k], [m for j, m in enumerate(M) if j != k]) for k in range(12)] + [("fixed response", n, r, M) for n, r in FIXED.items()]
+        U = Unit(sp, years, ctrl); cases = [("held-out member", str(k), M[k], [m for j, m in enumerate(M) if j != k]) for k in range(12)] + [("fixed response", n, r, M) for n, r in FIXED.items()]
         for kind, name, true, bel in cases:
             T, B = U(true), U.belief(bel, by)
             for lab, ix in [(f"{d:.3f}", choose(B, d)) for d in MARGINS] + [("response known", choose(T[0], RHO))]:
@@ -137,6 +184,16 @@ def design():
         P = units(e, by="parameter"); save(summary(P[P.rule.isin(["0.900", "0.920", "0.940", "0.960", "0.980"])], ["kind"]), f"design_parameter_{e}")
         a, b = (Z[Z.rule == "0.900"].set_index(["split", "site", "kind", "truth"]).g for Z in (X, P)); save(pd.DataFrame([dict(ensemble=e, mean_change_g=(b - a).mean(), largest_change_g=(b - a).abs().max(), share_changed=((b - a).abs() > 1e-9).mean() * 100)]), f"design_belief_{e}")
     save(in_range(), "in_range")
+
+
+def design_window():
+    """The design rules with the crop-specific window instead of the CMA-ES schedule (belief E2): margins, and the conformal margin for a target of 90 %."""
+    X = units("E2", ctrl="cropwindow"); keep = X.rule.isin(["0.900", "0.920", "0.940", "0.960", "0.980", "response known"]); S = [summary(X[keep], ["kind"])]
+    C0 = units("E2", CAL, ctrl="cropwindow"); C0 = C0[(C0.rule != "response known") & (C0.kind == "held-out member")]; C0 = C0.assign(d=C0.rule.astype(float), loss=1 - C0.ok); pool, rows = [], []
+    for te in Q.SPLITS:
+        cal = C0[(C0.split != te) & ~C0.site.isin(set(X[X.split == te].site))].groupby(["site", "d"]).loss.mean().unstack()
+        for al in (.10, .15, .20): d, n = crc(cal, al, False, cal.index.values); rows.append(dict(split=te, alpha=al, margin=d, n=n)); pool.append(X[(X.split == te) & (X.rule == f"{d:.3f}")].assign(rule=f"conformal {100 - al * 100:.0f}"))
+    save(pd.concat(S + [summary(pd.concat(pool), ["kind"])]), "design_window"); save(pd.DataFrame(rows), "design_window_margins"); save(summary(X[keep & (X.kind == "fixed response")], ["truth"]), "design_window_fixed")
 
 
 def crc(L, alpha, env, unit):
@@ -232,5 +289,5 @@ def network():
 
 
 if __name__ == "__main__":
-    for part in sys.argv[1:] or ["ranking", "rank_protocols", "design", "conformal", "network"]:
+    for part in sys.argv[1:] or ["ranking", "rank_protocols", "margins", "same_array", "design", "design_window", "conformal", "network"]:
         globals()[part]()

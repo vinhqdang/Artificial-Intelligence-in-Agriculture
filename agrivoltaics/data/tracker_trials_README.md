@@ -15,8 +15,8 @@ The soybean, potato and durum wheat values and dates were also checked in the ar
 
 Maize
 - `Full` is the area below contiguous modules (reported shading 20-25%; 0.225 is used and both ends are run), `Half` the area
-  below modules in a checkerboard pattern (about 12%). The labels were checked with the data set of the trial
-  (10.4231/0JKD-A159) and with the published mean loss of 7.7% in the fully shaded area for 2020-2022.
+  below modules in a checkerboard pattern (about 12%). The labels follow the published treatment-level observations and
+  the data set of the trial (10.4231/0JKD-A159). The mean loss of `Full` is 5.5% over 2019-2022 and 7.7% over 2020-2022.
 - `python3 src/validate_tracker.py --swap` exchanges the shading of the two treatments (sensitivity; files `*_swap.csv`).
 - Sowing and harvest: 2020 checked in Gupta et al. (10.1016/j.crsus.2024.100148, same site). **The dates of 2019, 2021 and
   2022, the shading and the cultivar note were taken from a quotation of 10.1038/s44264-026-00141-0; check them in the article.**

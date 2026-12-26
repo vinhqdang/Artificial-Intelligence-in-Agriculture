@@ -1,6 +1,6 @@
 \begin{table}[p]
 \centering\scriptsize
-\caption{Sensitivity of the LER to the floor, canopy cooling, forecast errors, rotation limit, layout, the minimum open-field yield of a season, and the seasons used to calibrate the crop to the calendar. The controllers are not trained again. All held-out pairs; 95\% block-bootstrap intervals.}\label{tab:s-settings}
+\caption{Sensitivity of the LER to the floor, canopy cooling, forecast errors, rotation limit, rotation rate, layout, the minimum open-field yield of a season, and the seasons used to calibrate the crop to the calendar. The controllers are not trained again. All held-out pairs; 95\% block-bootstrap intervals.}\label{tab:s-settings}
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{llcccccccc}
 \toprule
  & & \multicolumn{6}{c}{LER} & \multicolumn{2}{c}{SALS minus}\\
@@ -24,6 +24,9 @@ Forecast error (multiple) & 0 & -- & 1.293 & -- & 1.302 & 1.311 & 1.312 & $+$0.0
 Rotation limit (\textdegree) & 45 & 1.097 & -- & 1.213 & 1.246 & 1.252 & 1.251 & $+$0.005 ($+$0.002 to $+$0.008) & $-$0.001 ($-$0.003 to $+$0.002)\\
  & 60 & 1.097 & -- & 1.262 & 1.302 & 1.311 & 1.311 & $+$0.009 ($+$0.004 to $+$0.015) & 0.000 ($-$0.003 to $+$0.005)\\
  & 80 & 1.096 & -- & 1.311 & 1.357 & 1.369 & 1.371 & $+$0.014 ($+$0.007 to $+$0.022) & $+$0.002 ($-$0.003 to $+$0.008)\\
+\addlinespace
+Largest rotation (\textdegree\,h$^{-1}$) & 60 & 1.097 & -- & 1.234 & 1.271 & 1.278 & 1.278 & $+$0.007 ($+$0.003 to $+$0.011) & 0.000 ($-$0.003 to $+$0.004)\\
+ & 30 & 1.097 & -- & 1.199 & 1.228 & 1.233 & 1.233 & $+$0.005 ($+$0.002 to $+$0.008) & 0.000 ($-$0.002 to $+$0.003)\\
 \addlinespace
 Minimum open yield (t\,ha$^{-1}$) & 0.05 & 1.097 & -- & 1.262 & 1.302 & 1.310 & 1.311 & $+$0.008 ($+$0.004 to $+$0.014) & 0.000 ($-$0.003 to $+$0.004)\\
  & 0.1 & 1.096 & -- & 1.263 & 1.302 & 1.311 & 1.311 & $+$0.009 ($+$0.004 to $+$0.014) & 0.000 ($-$0.003 to $+$0.004)\\

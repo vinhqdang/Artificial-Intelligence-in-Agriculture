@@ -18,7 +18,7 @@ Main result: sharing light according to crop phenology raises the land-equivalen
 | `src/components.py`, `src/pooled.py` | one rollout per controller and density, from which every shade response is computed; common evaluation protocol |
 | `src/analysis_main.py` | main comparison, contrasts, equivalence tests, groups, severity of the misses |
 | `REPLICATION_PROTOCOL_2020_2024.md`, `src/recent_seasons.py`, `src/analysis_replication.py` | protocol, weather and analysis of the replication on the seasons 2020-2024 with everything frozen |
-| `src/analysis_response.py` | ranking under other responses (density designed again, frozen, or one array for both), design margins, conformal calibration, design network |
+| `src/analysis_response.py` | ranking under other responses (density designed again, frozen, or one array for both; four equivalence margins; trade-off on one array), design margins, conformal calibration, design network |
 | `src/analysis_secondary.py`, `src/deployment.py` | costs, warming, settings, ablations, resolution, scale; site-informed counterfactual simulations at the trial locations |
 | `src/validate_pv*.py`, `src/analysis_pvbias.py`, `src/validate_tracker.py`, `src/analysis_tracker_decision.py` | comparison with PVGIS and pvlib; field trials under trackers |
 | `src/make_tables.py`, `src/figures_revision.py`, `src/fig_*.py` | tables and figures of the manuscript |

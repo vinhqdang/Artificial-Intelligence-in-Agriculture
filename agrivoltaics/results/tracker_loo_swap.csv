@@ -25,3 +25,8 @@ slope b,Mantova potato,,6,,,0.3914217513559265
 slope b,Monticelli soybean,,4,,,0.6168770588229281
 recalibrated slope,pooled over 4 held-out trials,recalibrated slope,20,0.10975011326378875,-0.008016987747347598,
 mean of other trials,pooled over 4 held-out trials,mean of other trials,20,0.13930757126457805,-0.0024253571428571596,
+"slope b, location out",Purdue,,8,,,0.6373419914126847
+"slope b, location out",Mantova,,8,,,0.34247807567025823
+"slope b, location out",Monticelli,,4,,,0.6168770588229281
+"recalibrated slope, location out",pooled over 3 held-out locations,"recalibrated slope, location out",20,0.11490758947496861,0.0034862674229730662,
+mean of other locations,pooled over 3 held-out locations,mean of other locations,20,0.14318459677448628,0.004772499999999974,

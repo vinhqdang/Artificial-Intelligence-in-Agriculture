@@ -58,6 +58,15 @@ def design():
     ax[0].set_ylabel("Land-equivalent ratio"); h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, ncol=4, loc="lower center", fontsize=7); fig.tight_layout(rect=(0, 0.08, 1, 1)); save(fig, "design_frontier")
 
 
+def retention_cdf():
+    """Distribution of the retention of single seasons in the test seasons and in the new seasons (weights: rev_severity*)."""
+    d = {lab: pd.read_parquet(f"{Q.RES}/rev_severity{x}_seasons.parquet") for lab, x in (("2015–2019", ""), ("2020–2024", "_recent"))}; fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.5), sharey=True, sharex=True)
+    for x, m, l in zip(ax, ("Standard tracking", "Crop-specific window", "SALS"), "abc"):
+        for lab, ls, c in (("2015–2019", "-", COL[m]), ("2020–2024", "--", INK)): z = d[lab][d[lab].method == m].sort_values("r"); x.plot(z.r, z.w.cumsum() * 100, ls=ls, color=c, lw=1.6, label=lab)
+        x.axvline(0.9, color=SEC, lw=0.8, ls=":"); x.set_title(f"({l}) {m}", loc="left", fontsize=8); x.set_xlabel("Yield retention of a season"); x.grid(color=GRID, lw=0.4); x.set(xlim=(0.80, 1.0), ylim=(0, 100)); x.legend(fontsize=7, loc="upper left")
+    ax[0].set_ylabel("Seasons at or below (%)"); fig.tight_layout(); save(fig, "retention_cdf")
+
+
 def trajectory():
     """Average daily schedule of SALS against relative thermal time (test seasons of the pairs of split 0, three networks, density 0.15) and the tuned schedules."""
     import torch, sals as A, simulate as S, components as C
@@ -79,4 +88,4 @@ def trajectory():
 
 
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ["frontier", "ranking", "design", "trajectory"]: globals()[n]()
+    for n in sys.argv[1:] or ["frontier", "ranking", "design", "retention_cdf", "trajectory"]: globals()[n]()

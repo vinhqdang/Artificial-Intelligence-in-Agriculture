@@ -83,6 +83,17 @@ def backtracking_angle(psi, gcr):
     return torch.clamp(need * phi_bt + (1 - need) * phi, -MAX_ROT, MAX_ROT)
 
 
+MAX_RATE = float(_os_env.get("AV_MAXRATE", "0")) * DEG         # limit of the rotation between two hours (degrees via AV_MAXRATE); 0: none
+
+
+def limit_rate(phi, sz):
+    """Follow the wanted rotation phi (rows x hours) with at most MAX_RATE per hour while the sun is up; the first position of a day is reached before sunrise."""
+    out = [phi[:, 0]]
+    for h in range(1, phi.shape[1]):
+        free = (sz[:, h - 1] <= 0).to(phi.dtype); step = torch.clamp(phi[:, h] - out[-1], -MAX_RATE, MAX_RATE); out.append(free * phi[:, h] + (1 - free) * (out[-1] + step))
+    return torch.stack(out, 1)
+
+
 def light_sharing_angle(psi):
     """Feasible rotation that minimises the beam shadow cast on the crop:
     as close to edge-on (|phi - psi| = 90 deg) as the rotation limit allows."""

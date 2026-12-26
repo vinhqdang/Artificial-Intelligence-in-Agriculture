@@ -1,0 +1,41 @@
+b,how,margin,equivalent,responses
+CMA-ES schedule,density of the main response,0.0025,0,32
+CMA-ES schedule,designed,0.0025,0,32
+CMA-ES schedule,"designed, matched pairs",0.0025,0,32
+CMA-ES schedule,matched,0.0025,0,32
+CMA-ES schedule,same array,0.0025,0,32
+Crop-specific window,density of the main response,0.0025,0,32
+Crop-specific window,designed,0.0025,0,32
+Crop-specific window,"designed, matched pairs",0.0025,0,32
+Crop-specific window,matched,0.0025,0,32
+Crop-specific window,same array,0.0025,1,32
+CMA-ES schedule,density of the main response,0.005,0,32
+CMA-ES schedule,designed,0.005,0,32
+CMA-ES schedule,"designed, matched pairs",0.005,0,32
+CMA-ES schedule,matched,0.005,0,32
+CMA-ES schedule,same array,0.005,1,32
+Crop-specific window,density of the main response,0.005,31,32
+Crop-specific window,designed,0.005,3,32
+Crop-specific window,"designed, matched pairs",0.005,18,32
+Crop-specific window,matched,0.005,11,32
+Crop-specific window,same array,0.005,1,32
+CMA-ES schedule,density of the main response,0.01,1,32
+CMA-ES schedule,designed,0.01,2,32
+CMA-ES schedule,"designed, matched pairs",0.01,3,32
+CMA-ES schedule,matched,0.01,4,32
+CMA-ES schedule,same array,0.01,31,32
+Crop-specific window,density of the main response,0.01,32,32
+Crop-specific window,designed,0.01,4,32
+Crop-specific window,"designed, matched pairs",0.01,29,32
+Crop-specific window,matched,0.01,29,32
+Crop-specific window,same array,0.01,32,32
+CMA-ES schedule,density of the main response,0.02,32,32
+CMA-ES schedule,designed,0.02,12,32
+CMA-ES schedule,"designed, matched pairs",0.02,20,32
+CMA-ES schedule,matched,0.02,20,32
+CMA-ES schedule,same array,0.02,32,32
+Crop-specific window,density of the main response,0.02,32,32
+Crop-specific window,designed,0.02,31,32
+Crop-specific window,"designed, matched pairs",0.02,31,32
+Crop-specific window,matched,0.02,31,32
+Crop-specific window,same array,0.02,32,32

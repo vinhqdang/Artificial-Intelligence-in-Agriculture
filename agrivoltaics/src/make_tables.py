@@ -192,7 +192,7 @@ def s_climates():
     put("s_climates", "Controllers under warming (density designed again in each climate; seasons with an open-field yield below 0.2\\,t\\,ha$^{-1}$ in that climate left out).", "tab:s-climates", "lcccccc", r"Controller & GCR & $E$ & Retention & Seasons at floor (\%) & Pairs at floor (\%) & LER", rows, pos="p")
 
 
-GN = {"floor": "Floor $\\rho$", "canopy cooling": "Canopy cooling $\\kappa$ (\\textdegree C)", "forecast error": "Forecast error (multiple)", "rotation limit": "Rotation limit (\\textdegree)", "minimum open-field yield": "Minimum open yield (t\\,ha$^{-1}$)"}
+GN = {"floor": "Floor $\\rho$", "canopy cooling": "Canopy cooling $\\kappa$ (\\textdegree C)", "forecast error": "Forecast error (multiple)", "rotation limit": "Rotation limit (\\textdegree)", "rotation rate": "Largest rotation (\\textdegree\\,h$^{-1}$)", "minimum open-field yield": "Minimum open yield (t\\,ha$^{-1}$)"}
 
 
 @table
@@ -207,7 +207,7 @@ def s_settings():
     for r in z.itertuples(): rows.append(f"Fixed array, tilt {float(r.value):.0f}\\textdegree & & \\multicolumn{{6}}{{c}}{{{f(r.LER)} (no tracking)}} & -- & --\\\\")
     for g, n in (("preprocessing: 2001-2014", "2001--2014 (main)"), ("preprocessing: 2001-2019", "2001--2019")):
         q = d[d.group == g].set_index("method"); rows.append(["Crop calibration", n, *[f(q.LER[m]) if m in q.index else "--" for m in H], *dc(q)])
-    put("s_settings", "Sensitivity of the LER to the floor, canopy cooling, forecast errors, rotation limit, layout, the minimum open-field yield of a season, and the seasons used to calibrate the crop to the calendar. The controllers are not trained again. All held-out pairs; 95\\% block-bootstrap intervals.", "tab:s-settings", "llcccccccc", [r" & & \multicolumn{6}{c}{LER} & \multicolumn{2}{c}{SALS minus}", r"\cmidrule(lr){3-8}\cmidrule(lr){9-10}", "Setting & Value & Standard tracking & Light-budget & Phenology & CMA-ES & Crop-specific & SALS & CMA-ES schedule & Crop-specific window"], rows, size=r"\scriptsize", pos="p")
+    put("s_settings", "Sensitivity of the LER to the floor, canopy cooling, forecast errors, rotation limit, rotation rate, layout, the minimum open-field yield of a season, and the seasons used to calibrate the crop to the calendar. The controllers are not trained again. All held-out pairs; 95\\% block-bootstrap intervals.", "tab:s-settings", "llcccccccc", [r" & & \multicolumn{6}{c}{LER} & \multicolumn{2}{c}{SALS minus}", r"\cmidrule(lr){3-8}\cmidrule(lr){9-10}", "Setting & Value & Standard tracking & Light-budget & Phenology & CMA-ES & Crop-specific & SALS & CMA-ES schedule & Crop-specific window"], rows, size=r"\scriptsize", pos="p")
 
 
 @table
@@ -315,25 +315,23 @@ def r_replication():
 
 
 @table
-def s_replicationcrop():
-    d = rd("rev_replication_crops"); rows = []
-    for a, b in (("SALS", CW), ("SALS", "CMA-ES schedule")):
-        rows.append(sub(f"{a} minus {b if b[1] == 'M' else b.lower()}", 6)); z = d[(d.a == a) & (d.b == b)]
-        for s in ("2015-2019", "2020-2024"): q = z[z.seasons == s].set_index("crop"); rows.append([s.replace("-", "--"), *[f"{f(q['diff'][k], 3, True)} ({ci(q.loc[k])})" for k in ("wheat", "rice", "maize", "soybean", "potato")]])
-    put("s_replicationcrop", "Differences in LER by crop in the test seasons and in the new seasons (95\\% block-bootstrap intervals; descriptive).", "tab:s-replicationcrop", "lccccc", "Seasons & Wheat & Rice & Maize & Soybean & Potato", rows, size=r"\scriptsize")
+def r_crops():
+    d = rd("rev_replication_crops"); P = [(b, s) for b in (CW, "CMA-ES schedule") for s in ("2015-2019", "2020-2024")]; g = d[d.a == "SALS"].set_index(["b", "seasons", "crop"])
+    rows = [[c.capitalize(), *[f"{f(q['diff'], 3, True)} ({ci(q)})" for b, s in P for q in [g.loc[(b, s, c)]]]] for c in ("wheat", "rice", "maize", "soybean", "potato")]
+    put("r_crops", "Differences in LER between SALS and the two optimised schedules by crop, in the test seasons and in the replication seasons (95\\% block-bootstrap intervals; descriptive).", "tab:r-crops", "lcccc", [r" & \multicolumn{2}{c}{SALS minus crop-specific window} & \multicolumn{2}{c}{SALS minus CMA-ES schedule}", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}", "Crop & 2015--2019 & 2020--2024 & 2015--2019 & 2020--2024"], rows)
 
 
-HOW = {"designed": "Density designed under the true response", "designed, matched pairs": "The same, only comparable pairs", "matched": "Matched retention of 0.90", "density of the main response": "Density designed under the main response", "same array": "One array for both (simple schedule's density)"}
+HOW = {"designed": "Designed, true response", "designed, matched pairs": "\\quad only comparable pairs", "matched": "Matched retention", "density of the main response": "Designed, main response", "same array": "One array for both"}
 
 
 @table
 def r_protocols():
-    d = rd("rev_protocols"); rows = []
+    d = rd("rev_protocols"); mg = rd("rev_protocols_margins").set_index(["b", "how", "margin"]).equivalent; rows = []
     for b in (CW, "CMA-ES schedule"):
-        rows.append(sub(f"SALS minus {b if b[1] == 'M' else b.lower()}", 7))
+        rows.append(sub(f"SALS minus {b if b[1] == 'M' else b.lower()}", 10))
         for h, n in HOW.items():
-            z = d[(d.b == b) & (d.how == h)]; e = z[z.kind.isin(["E2", "E3"])]["diff"]; o = z[z.kind.isin(["fixed", "window"])]["diff"]; p = (int(z.pairs.min()), int(z.pairs.max())); rows.append([n, f"{p[0]}" if p[0] == p[1] else f"{p[0]}--{p[1]}", f"{f(e.mean(), 3, True)} ({f(e.min(), 3, True)} to {f(e.max(), 3, True)})", f"{f(o.mean(), 3, True)} ({f(o.min(), 3, True)} to {f(o.max(), 3, True)})", int((z.lo95 > 0).sum()), int((z.hi95 < 0).sum()), int(z.equivalent.sum())])
-    put("r_protocols", "SALS against the two optimised schedules under all 32 shade responses, for five ways of setting the density. Mean (smallest to largest) difference in LER; number of responses for which the 95\\% interval lies above or below zero, and for which the two are equivalent for a margin of 0.01. Comparable pairs: those whose retention crosses 0.90 within the range of densities for both controllers.", "tab:r-protocols", "lcccccc", [r" & & \multicolumn{2}{c}{Difference in LER} & \multicolumn{3}{c}{Responses (of 32)}", r"\cmidrule(lr){3-4}\cmidrule(lr){5-7}", "Density & Pairs & 24 ensemble members & 8 other responses & Above 0 & Below 0 & Equivalent"], rows)
+            z = d[(d.b == b) & (d.how == h)]; e = z[z.kind.isin(["E2", "E3"])]["diff"]; o = z[z.kind.isin(["fixed", "window"])]["diff"]; p = (int(z.pairs.min()), int(z.pairs.max())); rows.append([n, f"{p[0]}" if p[0] == p[1] else f"{p[0]}--{p[1]}", f"{f(e.mean(), 3, True)} ({f(e.min(), 3, True)} to {f(e.max(), 3, True)})", f"{f(o.mean(), 3, True)} ({f(o.min(), 3, True)} to {f(o.max(), 3, True)})", int((z.lo95 > 0).sum()), int((z.hi95 < 0).sum()), *[int(mg[(b, h, m)]) for m in (.0025, .005, .01, .02)]])
+    put("r_protocols", "SALS against the two optimised schedules under all 32 shade responses, for five ways of setting the density (designed under the true or the main response, matched retention of 0.90, or the density of the simple schedule for both). Mean (smallest to largest) difference in LER over the 24 ensemble members and the 8 other responses; number of responses for which the 95\\% interval lies above or below zero, and for which the two are equivalent for four margins $\\delta$. Comparable pairs: those whose retention crosses 0.90 within the range of densities for both controllers.", "tab:r-protocols", "lccccccccc", [r" & & \multicolumn{2}{c}{Difference in LER} & \multicolumn{2}{c}{Interval} & \multicolumn{4}{c}{Equivalent for $\delta$}", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}", "Density & Pairs & 24 members & 8 others & Above 0 & Below 0 & 0.0025 & 0.005 & 0.01 & 0.02"], rows)
 
 
 @table
@@ -348,9 +346,40 @@ def s_protocols():
 
 
 @table
+def r_samearray():
+    d = rd("rev_same_array"); S = ("2015-2019", "2020-2024"); g = d.set_index(["seasons", "metric"]); rows = []
+    for s in S:
+      rows.append(sub({"2015-2019": "Test seasons 2015--2019", "2020-2024": "Replication seasons 2020--2024"}[s], 4))
+      for m, n, k, u in (("LER", "LER", 3, ""), ("electricity", r"Electricity (MWh\,ha$^{-1}$\,yr$^{-1}$)", 0, ""), ("retention", "Mean retention", 3, ""), ("seasons at the floor", r"Seasons with $r\ge0.90$ (\%)", 1, ""), ("pairs at the floor", r"Pairs with mean $r\ge0.90$ (\%)", 1, ""), ("seasons below 0.80", r"Seasons with $r<0.80$ (\%)", 1, ""), ("mean shortfall when missed", "Mean shortfall of missed seasons", 3, ""), ("mean of the worst 10 % of seasons", r"Mean $r$ of the worst 10\% of seasons", 3, "")):
+          kd = 1 if m == "electricity" else 4 if k == 3 else k; rows.append([n, *[c for q in [g.loc[(s, m)]] for c in (f(q.window, k), f(q.sals, k), f"{f(q['diff'], kd, True)} ({ci(q, d=kd)})")]])
+      for m, n in (("seasons: window keeps the floor, SALS misses it", r"Seasons: window $\ge0.90$, SALS $<0.90$ (\%)"), ("seasons: window misses the floor, SALS keeps it", r"Seasons: window $<0.90$, SALS $\ge0.90$ (\%)"), ("pairs: window keeps the floor, SALS misses it", r"Pairs: window $\ge0.90$, SALS $<0.90$ (\%)"), ("pairs: window misses the floor, SALS keeps it", r"Pairs: window $<0.90$, SALS $\ge0.90$ (\%)")):
+          rows.append([n, *[c for q in [g.loc[(s, m)]] for c in ("--", "--", f"{f(q['diff'], 1)} ({ci(q, d=1, s=False)})")]])
+    put("r_samearray", "The crop-specific window and SALS on the same array (density designed for the window from 2001--2014), main response. Differences with 95\\% block-bootstrap intervals; last four rows of each part: shares of seasons and pairs that change sides when the window is replaced by SALS (mean over the training seeds).", "tab:r-samearray", "lccc", "Metric & Crop-specific window & SALS & Difference or share (95\\% interval)", rows)
+
+
+@table
+def s_samearray():
+    d = rd("rev_same_array_responses").set_index("response"); K = [("d_ler", 4), ("d_e", 4), ("d_r", 4), ("d_s", 1), ("lost", 1), ("won", 1), ("d_p", 1), ("plost", 1), ("pwon", 1)]; rows = []; sg = lambda k: k.startswith("d_")
+    for r in [x for x in d.index if "member" not in x]: rows.append([RN.get(r, r.replace("-0", "--0").replace("window ", "period ").capitalize()), *[f(d[k][r], n, sg(k)) for k, n in K]])
+    for e in ("E2", "E3"): z = d[d.index.str.startswith(e)]; rows.append([f"Members of {e}: mean", *[f(z[k].mean(), n, sg(k)) for k, n in K]]); rows.append(["\\quad smallest to largest", *[f"{f(z[k].min(), n, sg(k))} to {f(z[k].max(), n, sg(k))}" for k, n in K]])
+    put("s_samearray", "SALS minus the crop-specific window on the same array under the 32 responses, 2015--2019. Seasons and pairs: change in the share with a retention of at least 0.90 (percentage points), and shares that fall below it (lost) and rise to it (won) when the window is replaced by SALS. Relative electricity does not depend on the response.", "tab:s-samearray", "lccccccccc", [r" & \multicolumn{3}{c}{Difference} & \multicolumn{3}{c}{Seasons} & \multicolumn{3}{c}{Pairs}", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}", "Response & LER & $e$ & $r$ & Change & Lost & Won & Change & Lost & Won"], rows, size=r"\scriptsize")
+
+
+@table
+def s_designwindow():
+    a, b, c = rd("rev_design_E2"), rd("rev_design_window"), rd("rev_conformal"); c = c[(~c.envelope) & (c.unit == "pair")]; rows = []; cells = lambda q: [f"{f(q.compliance, 0)} ({f(q.c_lo, 0)}--{f(q.c_hi, 0)})", f(q.LER)]; K = ("held-out member", "fixed response")
+    g = lambda t, k, r: t[(t.kind == k) & (t.rule == r)].iloc[0]
+    for r in ("0.900", "0.920", "0.940", "0.960", "0.980", "response known"): rows.append([rule_name(r), *[x for k in K for t in (a, b) for x in cells(g(t, k, r))]])
+    for al in (90, 85, 80): rows.append([f"Conformal margin, target {al}\\%", *[x for k in K for q in (c[np.isclose(c.alpha, 1 - al / 100) & (c.kind == k)].iloc[0], g(b, k, f"conformal {al}")) for x in cells(q)]])
+    put("s_designwindow", "The design rules with the crop-specific window instead of the CMA-ES schedule (belief: ensemble E2). Share of held-out pairs whose mean test retention is at least 0.9 (95\\% block-bootstrap interval) and LER.", "tab:s-designwindow", "lcccccccc", [r" & \multicolumn{4}{c}{Truth: member of E2} & \multicolumn{4}{c}{Truth: fixed response}", r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}", r" & \multicolumn{2}{c}{CMA-ES schedule} & \multicolumn{2}{c}{Crop-specific} & \multicolumn{2}{c}{CMA-ES schedule} & \multicolumn{2}{c}{Crop-specific}", r"Design rule & At floor (\%) & LER & At floor (\%) & LER & At floor (\%) & LER & At floor (\%) & LER"], rows, size=r"\scriptsize")
+
+
+@table
 def r_severity():
-    d = rd("rev_severity").set_index("method"); rows = [[m, *[f(d[c][m], 1) for c in ("below_90", "below_80", "below_70")], *[f(d[c][m]) for c in ("p5", "shortfall_if_missed", "worst10")], *[f(d[c][m], 1) for c in ("pairs_below_85", "pairs_below_80")]] for m in FIVE]
-    put("r_severity", "How far the yield falls below the floor at the designed densities, 2015--2019. Shares of seasons and of pairs (mean over the test seasons) with a retention below a level; 5th percentile of the retention of a season; mean shortfall below 0.90 in the seasons that miss it; mean retention of the worst 10\\% of seasons. Every pair has the same weight.", "tab:r-severity", "lcccccccc", [r" & \multicolumn{3}{c}{Seasons below (\%)} & 5th & Mean & Worst & \multicolumn{2}{c}{Pairs below (\%)}", r"\cmidrule(lr){2-4}\cmidrule(lr){8-9}", r"Controller & 0.90 & 0.80 & 0.70 & percentile & shortfall & 10\% & 0.85 & 0.80"], rows)
+    rows = []
+    for lab, n in (("Test seasons 2015--2019", "rev_severity"), ("Replication seasons 2020--2024", "rev_severity_recent")):
+        d = rd(n).set_index("method"); rows += [sub(lab, 9)] + [[m, *[f(d[c][m], 1) for c in ("below_90", "below_80", "below_70")], *[f(d[c][m]) for c in ("p5", "shortfall_if_missed", "worst10")], *[f(d[c][m], 1) for c in ("pairs_below_85", "pairs_below_80")]] for m in FIVE]
+    put("r_severity", "How far the yield falls below the floor at the designed densities. Shares of seasons and of pairs (mean over the five seasons) with a retention below a level; 5th percentile of the retention of a season; mean shortfall below 0.90 in the seasons that miss it; mean retention of the worst 10\\% of seasons. Every pair has the same weight.", "tab:r-severity", "lcccccccc", [r" & \multicolumn{3}{c}{Seasons below (\%)} & 5th & Mean & Worst & \multicolumn{2}{c}{Pairs below (\%)}", r"\cmidrule(lr){2-4}\cmidrule(lr){8-9}", r"Controller & 0.90 & 0.80 & 0.70 & percentile & shortfall & 10\% & 0.85 & 0.80"], rows)
 
 
 @table

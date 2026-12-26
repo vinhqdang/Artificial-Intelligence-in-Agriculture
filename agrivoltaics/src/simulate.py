@@ -129,6 +129,8 @@ def rollout(d, g, controller=None, u_seq=None, irrigated=None, panels=True, kapp
             phi = (1 - u[:, None]) * phi_bt + u[:, None] * P.light_sharing_angle(psi)
             if phi_fixed is not None:        # fixed (non-tracking) array at a constant rotation angle (radians)
                 phi = torch.full_like(psi, float(phi_fixed))
+            if P.MAX_RATE > 0:
+                phi = P.limit_rate(phi, geo["sz"])
             tair = d["tair_h"][:, t].float()
             elec, ground = P.pv_and_ground(phi, psi, gg, geo, ghi, dhi, bh, tair, svf)
             energy = energy + elec.sum(1) * 1e-2          # Wh m-2 -> MWh ha-1

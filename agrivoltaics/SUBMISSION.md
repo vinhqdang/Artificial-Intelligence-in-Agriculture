@@ -96,6 +96,13 @@ Open items before submitting:
   - Ranking under 32 shade responses reported for three cases: density designed again, density of the main analysis kept, one array for both controllers.
   - Added: light-budget rule with memory, severity of the misses, paired cost comparison, crop-specific window in all sensitivity runs and in the simulations at the trial sites, predictions from the mean of the response curves.
   - The claim that there is no practical reason to prefer the network was removed: its net value is higher under the assumed costs.
+- Third revision after a further pre-submission report (Minor Revision):
+  - Equivalence of the neural controller and the crop-specific window under 32 responses reported for margins of 0.0025, 0.005, 0.01 and 0.02 and five ways of setting the density.
+  - Trade-off on one array (electricity, retention, seasons and pairs that change sides) for 2015-2019, 2020-2024 and all 32 responses.
+  - Field trials: error with whole locations left out (0.120); the statement on the 7.7% maize loss was removed from the supplement.
+  - Design rules repeated with the crop-specific window; severity of the misses and distribution of retention also for 2020-2024; differences by crop moved to the main text.
+  - Sensitivity to the rotation rate of the tracker (60 and 30 degrees per hour).
+  - Wording: historical mean-retention constraint instead of strict floor; margin and conditions of the economic difference in the abstract.
 - Open items before submitting:
   - PENDING (Springer Nature platform is down worldwide): one article, maize, Sanchez et al. 2026 (10.1038/s44264-026-00141-0; preprint 10.2139/ssrn.5039911). Check in it the planting and harvest dates of 2019, 2021 and 2022, the shading of the two layouts and the note on the cultivar, which are taken from the reviewer report. The durum wheat (Dal Pra et al. 2024, repository copy of the University of Florence), potato (Colauzzi et al. 2026) and soybean articles have been checked.
   - Declaration of generative AI use: added before the reference list (support for coding and writing). The template of the guide has a field for the name of the tool; no name is given.

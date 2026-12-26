@@ -1,0 +1,36 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{The crop-specific window and SALS on the same array (density designed for the window from 2001--2014), main response. Differences with 95\% block-bootstrap intervals; last four rows of each part: shares of seasons and pairs that change sides when the window is replaced by SALS (mean over the training seeds).}\label{tab:r-samearray}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lccc}
+\toprule
+Metric & Crop-specific window & SALS & Difference or share (95\% interval)\\
+\midrule
+\multicolumn{4}{l}{\emph{Test seasons 2015--2019}}\\
+LER & 1.311 & 1.316 & $+$0.0052 ($+$0.0021 to $+$0.0094)\\
+Electricity (MWh\,ha$^{-1}$\,yr$^{-1}$) & 555 & 565 & $+$10.1 ($+$4.5 to $+$17.9)\\
+Mean retention & 0.902 & 0.901 & $-$0.0015 ($-$0.0023 to $-$0.0008)\\
+Seasons with $r\ge0.90$ (\%) & 56.3 & 56.1 & $-$0.2 ($-$2.1 to $+$1.8)\\
+Pairs with mean $r\ge0.90$ (\%) & 63.7 & 63.3 & $-$0.5 ($-$4.3 to $+$3.7)\\
+Seasons with $r<0.80$ (\%) & 3.7 & 3.7 & $+$0.1 ($-$0.2 to $+$0.4)\\
+Mean shortfall of missed seasons & 0.027 & 0.027 & 0.0000 ($-$0.0012 to $+$0.0013)\\
+Mean $r$ of the worst 10\% of seasons & 0.811 & 0.811 & $+$0.0002 ($-$0.0018 to $+$0.0021)\\
+Seasons: window $\ge0.90$, SALS $<0.90$ (\%) & -- & -- & 3.2 (2.0 to 4.6)\\
+Seasons: window $<0.90$, SALS $\ge0.90$ (\%) & -- & -- & 3.0 (1.8 to 4.4)\\
+Pairs: window $\ge0.90$, SALS $<0.90$ (\%) & -- & -- & 5.1 (2.4 to 8.3)\\
+Pairs: window $<0.90$, SALS $\ge0.90$ (\%) & -- & -- & 4.7 (2.3 to 7.7)\\
+\multicolumn{4}{l}{\emph{Replication seasons 2020--2024}}\\
+LER & 1.317 & 1.322 & $+$0.0049 ($+$0.0017 to $+$0.0090)\\
+Electricity (MWh\,ha$^{-1}$\,yr$^{-1}$) & 555 & 566 & $+$10.5 ($+$4.7 to $+$17.9)\\
+Mean retention & 0.907 & 0.905 & $-$0.0021 ($-$0.0036 to $-$0.0009)\\
+Seasons with $r\ge0.90$ (\%) & 51.9 & 51.5 & $-$0.4 ($-$2.4 to $+$1.9)\\
+Pairs with mean $r\ge0.90$ (\%) & 59.5 & 57.4 & $-$2.0 ($-$5.9 to $+$1.4)\\
+Seasons with $r<0.80$ (\%) & 2.2 & 2.1 & $-$0.1 ($-$0.3 to $+$0.2)\\
+Mean shortfall of missed seasons & 0.024 & 0.024 & 0.0000 ($-$0.0008 to $+$0.0011)\\
+Mean $r$ of the worst 10\% of seasons & 0.819 & 0.819 & $+$0.0003 ($-$0.0018 to $+$0.0022)\\
+Seasons: window $\ge0.90$, SALS $<0.90$ (\%) & -- & -- & 3.6 (2.4 to 5.0)\\
+Seasons: window $<0.90$, SALS $\ge0.90$ (\%) & -- & -- & 3.2 (1.9 to 5.1)\\
+Pairs: window $\ge0.90$, SALS $<0.90$ (\%) & -- & -- & 4.4 (2.0 to 7.7)\\
+Pairs: window $<0.90$, SALS $\ge0.90$ (\%) & -- & -- & 2.4 (0.7 to 4.7)\\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -36,6 +36,8 @@ C="python3 src/components.py"
   for n in 0 2 3; do for sp in 0 1 2; do for m in net:sals_s${sp}_seed0 ${B[$sp]}; do echo "$C $sp $m noise=$n"; done; done; done
   for r in 45 80; do for m in static phenology; do echo "AV_MAXROT=$r $C u $m suffix=_rot$r"; done
     for sp in 0 1 2; do for m in ${R[$sp]} net:sals_s${sp}_seed0; do echo "AV_MAXROT=$r $C $sp $m suffix=_rot$r"; done; done; done
+  for r in 60 30; do for m in static phenology; do echo "AV_MAXRATE=$r $C u $m suffix=_rate$r"; done      # largest rotation between two hours (degrees)
+    for sp in 0 1 2; do for m in ${R[$sp]} cropwindow:$(cwin $sp) net:sals_s${sp}_seed0; do echo "AV_MAXRATE=$r $C $sp $m suffix=_rate$r"; done; done; done
   for a in 0 30; do echo "$C u fixed:$a"; done
   # crop-specific window in every setting of the other controllers
   for sp in 0 1 2; do CW=cropwindow:$(cwin $sp)
