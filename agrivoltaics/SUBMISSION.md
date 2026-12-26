@@ -83,8 +83,8 @@ Open items before submitting:
 - Format per the guide for authors: abstract within 250 words, 7 keywords, 5 highlights of at most 85 characters, numbered references with abbreviated journal names, single anonymised review, research data Option B. The journal is open access and charges an article publishing charge.
 - New content: test of the simulator, without refitting, against 20 yield comparisons from four published field trials under solar trackers (`data/tracker_trials.csv`, `src/validate_tracker.py`, `src/fig_tracker.py`). The simulator underestimates retained yield by 0.10 on average, RMSE 0.15 against 0.14 for proportional loss; the ensemble contains 6 of 20 measurements. Abstract, highlights, results, discussion, limitations and conclusions were revised accordingly.
 - Open items before submitting:
-  - Check the maize (Sanchez et al. 2026), durum wheat (Dal Pra et al. 2024) and potato (Colauzzi et al. 2026) numbers in the original articles; they come from the extraction tables of a review and only the soybean article has been read.
-  - Declaration of generative AI use: the guide requires it before the reference list if such tools were used beyond grammar, spelling and reference checks; it is not in the manuscript yet.
+  - Check the maize (Sanchez et al. 2026) and durum wheat (Dal Pra et al. 2024) numbers in the original articles; they come from the extraction tables of a review. The potato (Colauzzi et al. 2026) and soybean articles have been checked; planting and harvest dates and irrigation of potato were corrected and the comparison was run again.
+  - Declaration of generative AI use: added before the reference list. The template of the guide asks for the name of the tool; confirm the name and the scope of use before submitting.
   - Full postal address of the affiliation on the title page.
   - Article publishing charge: check the amount and the funding.
   - Text-similarity check; deposit of code and results with a DOI.
