@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Controllers after the density of each pair has been chosen from its 2001--2014 seasons with the same rule (mean retention of at least 0.9), evaluated on the 2015--2019 seasons of the 222 held-out pairs. $E$: electricity (MWh\,ha$^{-1}$\,yr$^{-1}$); $e$: electricity relative to the conventional plant; the columns `at floor' give the share of seasons and of pairs with a retention of at least 0.9. The last two columns weight the crops by physical area and by area times open-field yield. SALS: mean of three networks per split.}\label{tab:r-main}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lccccccccc}
+\toprule
+ & & & & & \multicolumn{2}{c}{At floor (\%)} & \multicolumn{3}{c}{LER}\\
+\cmidrule(lr){6-7}\cmidrule(lr){8-10}
+Controller & GCR & $E$ & $e$ & Retention & Seasons & Pairs & Equal weight & Area & Production\\
+\midrule
+Standard tracking & 0.075 & 263 & 0.196 & 0.901 & 65 & 68 & 1.097 & 1.091 & 1.094\\
+Seasonal, extended window & 0.184 & 411 & 0.303 & 0.900 & 56 & 62 & 1.203 & 1.193 & 1.196\\
+Seasonal, calendar maturity & 0.183 & 459 & 0.337 & 0.900 & 57 & 63 & 1.237 & 1.229 & 1.232\\
+Seasonal, simulated maturity & 0.184 & 464 & 0.340 & 0.900 & 55 & 62 & 1.241 & 1.232 & 1.235\\
+Stress rule & 0.140 & 414 & 0.305 & 0.901 & 57 & 61 & 1.206 & 1.200 & 1.201\\
+Light-budget rule & 0.198 & 531 & 0.391 & 0.902 & 57 & 64 & 1.293 & 1.277 & 1.280\\
+Phenology rule & 0.191 & 492 & 0.362 & 0.901 & 56 & 63 & 1.262 & 1.251 & 1.254\\
+Tuned window & 0.198 & 531 & 0.391 & 0.902 & 57 & 64 & 1.293 & 1.277 & 1.280\\
+CMA-ES schedule & 0.193 & 543 & 0.400 & 0.902 & 57 & 66 & 1.302 & 1.285 & 1.289\\
+Crop-specific window & 0.199 & 555 & 0.409 & 0.902 & 56 & 64 & 1.311 & 1.294 & 1.297\\
+SALS & 0.196 & 557 & 0.409 & 0.902 & 58 & 65 & 1.311 & 1.294 & 1.299\\
+\bottomrule
+\end{tabular}}
+\end{table}

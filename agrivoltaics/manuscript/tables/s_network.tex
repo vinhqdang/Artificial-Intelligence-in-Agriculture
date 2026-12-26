@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Design network against a single margin, both selected on the same calibration blocks for a target share of pairs at the floor and used once on the test split (mean of three divisions of the blocks per split; 95\% block-bootstrap intervals).}\label{tab:s-network}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{At floor (\%)} & \multicolumn{3}{c}{LER}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Target (\%) & Network & Margin & Difference & Network & Margin & Difference\\
+\midrule
+\multicolumn{7}{l}{\emph{Truth: member of E2}}\\
+80 & 88 & 80 & $+$7.9 ($+$3.9 to $+$12.1) & 1.468 & 1.537 & $-$0.069 ($-$0.087 to $-$0.055)\\
+85 & 89 & 85 & $+$4.4 ($+$1.4 to $+$7.6) & 1.457 & 1.518 & $-$0.061 ($-$0.077 to $-$0.046)\\
+90 & 93 & 91 & $+$2.4 ($-$0.1 to $+$5.1) & 1.404 & 1.492 & $-$0.088 ($-$0.111 to $-$0.065)\\
+95 & 95 & 95 & 0.0 ($-$2.3 to $+$2.4) & 1.378 & 1.446 & $-$0.068 ($-$0.093 to $-$0.045)\\
+\multicolumn{7}{l}{\emph{Truth: fixed response}}\\
+80 & 41 & 35 & $+$6.2 ($+$3.1 to $+$9.7) & 1.411 & 1.474 & $-$0.063 ($-$0.080 to $-$0.048)\\
+85 & 44 & 37 & $+$6.7 ($+$4.4 to $+$9.3) & 1.401 & 1.456 & $-$0.055 ($-$0.071 to $-$0.041)\\
+90 & 52 & 40 & $+$11.9 ($+$8.5 to $+$15.3) & 1.353 & 1.432 & $-$0.079 ($-$0.101 to $-$0.058)\\
+95 & 56 & 49 & $+$7.7 ($+$3.6 to $+$11.4) & 1.330 & 1.392 & $-$0.062 ($-$0.084 to $-$0.041)\\
+\bottomrule
+\end{tabular}}
+\end{table}

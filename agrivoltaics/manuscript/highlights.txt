@@ -1,6 +1,6 @@
 Highlights
-- Differentiable simulator trains agrivoltaic tracker control by back-propagation.
-- Rule-based light sharing allows 2-3x denser trackers at a 90% yield floor.
-- A neural controller adds 0.007 LER over a tuned window, null at equal retention.
-- In 20 field comparisons the simulator underestimates retained yield by 0.10.
-- Shade-response uncertainty, not the learner, limits yield-floor compliance.
+- Light sharing allows 2.6 times denser solar trackers at a 90% mean yield floor.
+- A neural controller equals a window with two dates per crop (LER 1.31).
+- The neural controller loses if the crop is sensitive to shade later than assumed.
+- In 20 field comparisons the simulator underestimates yield retention by 0.10.
+- Design margins protect only against the shade responses used to calibrate them.

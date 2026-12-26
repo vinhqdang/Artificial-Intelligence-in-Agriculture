@@ -1,0 +1,40 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Tuned schedules by split. Start and end as shares of the thermal requirement; $e$ at the floor is the objective on the training seasons; it is not comparable between rules, because their samples of training seasons differ (500, 300 and 200 for each crop). Light-budget targets (MJ\,m$^{-2}$\,d$^{-1}$) in the order wheat, rice, maize, soybean, potato.}\label{tab:s-tuned}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{llcccccc}
+\toprule
+Split & Rule & Start & End & Ramp in & Ramp out & Level & $e$ at the floor\\
+\midrule
+0 & Tuned window & 0.150 & 1.000 & -- & -- & 1 & 0.3897\\
+ & CMA-ES run 1 (used) & 0.206 & 0.936 & 0.005 & 0.004 & 1.000 & 0.3853\\
+ & CMA-ES run 2 & 0.207 & 0.937 & 0.001 & 0.005 & 1.000 & 0.3852\\
+ & CMA-ES run 3 & 0.223 & 1.200 & 0.000 & 0.045 & 1.000 & 0.3593\\
+ & Crop-specific window, wheat & 0.100 & 0.950 & -- & -- & 1 & 0.3112\\
+ & Crop-specific window, rice & 0.300 & 0.950 & -- & -- & 1 & 0.2932\\
+ & Crop-specific window, maize & 0.225 & 0.950 & -- & -- & 1 & 0.5369\\
+ & Crop-specific window, soybean & 0.225 & 0.950 & -- & -- & 1 & 0.5008\\
+ & Crop-specific window, potato & 0.175 & 0.850 & -- & -- & 1 & 0.4182\\
+ & Light-budget rule: targets 60, 60, 60, 60, 60 & 0.150 & 1.000 & -- & -- & -- & --\\
+1 & Tuned window & 0.150 & 1.000 & -- & -- & 1 & 0.3799\\
+ & CMA-ES run 1 & 0.201 & 0.937 & 0.006 & 0.002 & 0.999 & 0.3766\\
+ & CMA-ES run 2 (used) & 0.204 & 0.945 & 0.000 & 0.008 & 1.000 & 0.3771\\
+ & CMA-ES run 3 & 0.281 & 0.931 & 0.000 & 0.010 & 1.000 & 0.3681\\
+ & Crop-specific window, wheat & 0.100 & 0.950 & -- & -- & 1 & 0.3099\\
+ & Crop-specific window, rice & 0.275 & 0.950 & -- & -- & 1 & 0.2964\\
+ & Crop-specific window, maize & 0.225 & 0.950 & -- & -- & 1 & 0.4838\\
+ & Crop-specific window, soybean & 0.250 & 0.950 & -- & -- & 1 & 0.5242\\
+ & Crop-specific window, potato & 0.175 & 0.850 & -- & -- & 1 & 0.4153\\
+ & Light-budget rule: targets 60, 60, 60, 60, 60 & 0.150 & 1.000 & -- & -- & -- & --\\
+2 & Tuned window & 0.150 & 1.000 & -- & -- & 1 & 0.3995\\
+ & CMA-ES run 1 (used) & 0.206 & 0.938 & 0.005 & 0.002 & 1.000 & 0.4160\\
+ & CMA-ES run 2 & 0.209 & 0.944 & 0.003 & 0.000 & 1.000 & 0.4160\\
+ & CMA-ES run 3 & 0.244 & 0.997 & 0.000 & 0.000 & 1.000 & 0.4110\\
+ & Crop-specific window, wheat & 0.100 & 0.950 & -- & -- & 1 & 0.2969\\
+ & Crop-specific window, rice & 0.300 & 0.950 & -- & -- & 1 & 0.3158\\
+ & Crop-specific window, maize & 0.225 & 0.975 & -- & -- & 1 & 0.4566\\
+ & Crop-specific window, soybean & 0.225 & 0.950 & -- & -- & 1 & 0.6242\\
+ & Crop-specific window, potato & 0.175 & 0.850 & -- & -- & 1 & 0.4123\\
+ & Light-budget rule: targets 60, 60, 60, 60, 60 & 0.150 & 1.000 & -- & -- & -- & --\\
+\bottomrule
+\end{tabular}}
+\end{table}

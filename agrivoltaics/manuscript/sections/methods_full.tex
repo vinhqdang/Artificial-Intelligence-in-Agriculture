@@ -1,12 +1,12 @@
 \section{Supplementary methods: full description}\label{sec:supp-methods}
 
 \subsection{Global cropland sites, weather and crop calendars}\label{sec:data}
-We studied five staple crops that together cover about 670\,Mha of harvested area and 580\,Mha of physical cropland: wheat, rice, maize, soybean and potato. Harvested areas (rainfed and irrigated) were taken from the SPAM 2010 gridded production maps \citep{yu2020} and aggregated to 1\textdegree{} cells. For each crop, 80 cells with at least 5000\,ha of the crop were drawn without replacement with probability proportional to harvested area. Within a crop, an unweighted average over the sample therefore approximates an average over the harvested area of the crop; across crops it does not, because each crop has 80 pairs whatever its area. Inclusion probabilities under sampling without replacement are only approximately proportional to size for the largest cells; we did not compute design weights, and no result is presented as a design-based estimate of a global mean. The 400 crop--site pairs lie in 381 distinct cells in 50 countries (Fig.~\ref{fig:map}). Sowing and maturity dates came from the GGCMI Phase~3 crop calendar at 0.5\textdegree{} \citep{jagermeyr2021}. For wheat we used the winter-wheat calendar unless the coldest-month mean temperature of 2001--2014 was below $-8$\,\textdegree C, in which case the spring-wheat calendar was used. Daily weather for 2001--2020 was retrieved from NASA POWER \citep{sparks2018}: global and diffuse shortwave irradiance, maximum, minimum and dew-point temperature, precipitation and wind speed at 2\,m. Each pair contributes 19 seasons (sowing years 2001--2019), each simulated as the 365 days after sowing, which gives 7600 pair-seasons.
+We studied five staple crops that together cover about 670\,Mha of harvested area and 580\,Mha of physical cropland: wheat, rice, maize, soybean and potato. Harvested areas (rainfed and irrigated) were taken from the SPAM 2010 gridded production maps \citep{yu2020} and aggregated to 1\textdegree{} cells. For each crop, 80 cells with at least 5000\,ha of the crop were drawn without replacement with probability proportional to harvested area. Within a crop, an unweighted average over the sample therefore approximates an average over the harvested area of the crop; across crops it does not, because each crop has 80 pairs whatever its area. Inclusion probabilities under sampling without replacement are only approximately proportional to size for the largest cells; we did not compute design weights, and no result is presented as a design-based estimate of a global mean. The 400 crop--site pairs lie in 381 distinct cells in 50 countries (Fig.~\ref{fig:m-map}). Sowing and maturity dates came from the GGCMI Phase~3 crop calendar at 0.5\textdegree{} \citep{jagermeyr2021}. For wheat we used the winter-wheat calendar unless the coldest-month mean temperature of 2001--2014 was below $-8$\,\textdegree C, in which case the spring-wheat calendar was used. Daily weather for 2001--2020 was retrieved from NASA POWER \citep{sparks2018}: global and diffuse shortwave irradiance, maximum, minimum and dew-point temperature, precipitation and wind speed at 2\,m. Each pair contributes 19 seasons (sowing years 2001--2019), each simulated as the 365 days after sowing, which gives 7600 pair-seasons.
 
 Climate change was represented by the global warming levels +1.5, +2 and +3\,\textdegree C relative to 2001--2020. Daily maximum, minimum and dew-point temperatures were shifted uniformly, which keeps relative humidity approximately constant and raises the vapour-pressure deficit. The atmospheric CO$_2$ concentration was set to 390, 450, 500 and 600\,ppm for the baseline and the three warming levels. Precipitation and irradiance were left unchanged. This delta approach isolates the thermal signal of warming; its limitations are discussed in Section~\ref{sec:limits}.
 
 \subsection{A differentiable agrivoltaic simulator}\label{sec:sim}
-The simulator advances all pair-seasons in parallel with a daily time step for the crop and an hourly time step for radiation and PV (Fig.~\ref{fig:scheme}). All equations are implemented as PyTorch tensor operations \citep{paszke2019}, so that yields and electricity can be differentiated with respect to the design and control variables by automatic differentiation. The implementation contains clipped variables and switches between regimes, at which the derivative is one-sided or zero.
+The simulator advances all pair-seasons in parallel with a daily time step for the crop and an hourly time step for radiation and PV (Fig.~\ref{fig:m-scheme}). All equations are implemented as PyTorch tensor operations \citep{paszke2019}, so that yields and electricity can be differentiated with respect to the design and control variables by automatic differentiation. The implementation contains clipped variables and switches between regimes, at which the derivative is one-sided or zero.
 
 \paragraph{Hourly irradiance}
 Daily global and diffuse irradiance were disaggregated into hourly values with the \citet{collares1979} and \citet{liu1960} ratios and renormalised to the daily totals. Beam irradiance on the horizontal is the difference between the two. Solar position follows the standard declination and hour-angle equations.
@@ -15,7 +15,7 @@ Daily global and diffuse irradiance were disaggregated into hourly values with t
 We consider elevated horizontal single-axis trackers with north--south axes. The axis height is $1.25$ module widths, e.g.\ 2.75\,m for the common 2.2-m single-module-high (1P) tracker. The rotation $\phi$ is limited to $\pm60^\circ$. The ground coverage ratio $g$ is the module width divided by the row pitch and is restricted to $g\le0.5$. For 2.2-m modules this keeps a pitch of at least 4.4\,m, and a free strip of at least 2.2\,m between the rows when the modules are horizontal, which is the stow position during field operations. Let $\psi$ be the solar zenith angle projected onto the east--west vertical plane. The energy-optimal rotation with backtracking \citep{lorenzo2011,marion2013} is $\phi_{\mathrm{bt}}=\psi-\mathrm{sgn}(\psi)\arccos(\cos\psi/g)$ when $\cos\psi<g$, and $\phi_{\mathrm{bt}}=\psi$ otherwise. The \emph{light-sharing} rotation $\phi_{\mathrm{sh}}$ is the feasible angle closest to edge-on to the sun, which minimises the shadow on the crop. Given a light-sharing level $u\in[0,1]$ chosen once per day, the rotation in every hour is
 \begin{equation}
 \phi = (1-u)\,\phi_{\mathrm{bt}} + u\,\phi_{\mathrm{sh}}.
-\label{eq:phi}
+\label{eq:s-phi}
 \end{equation}
 Plane-of-array irradiance combines three terms: beam irradiance on the module, reduced by the fraction of the module shaded by the neighbouring row, $\max\{0,1-\cos\psi/(g\,|\cos(\phi-\psi)|)\}$; isotropic sky diffuse; and ground-reflected light (albedo 0.2). The cell temperature follows the NOCT model (45\,\textdegree C), with an hourly air temperature interpolated sinusoidally between the daily extremes. Electricity per unit land is plane-of-array irradiance $\times\,\eta\times g$, with $\eta=0.21\,[1-0.0035(T_{\mathrm{cell}}-25)]\,(1-0.14)$ for module efficiency, temperature losses and system losses. The installed capacity is $2.1\,g$\,MWp\,ha$^{-1}$. A conventional ground-mounted PV plant ($g=0.4$, backtracking, no crop) is the energy reference $E_{\mathrm{PV}}$.
 
@@ -31,7 +31,7 @@ $\kappa$ is uncertain. Field studies under PV modules report small reductions of
 Crop growth follows the SIMPLE model \citep{zhao2019} with the species parameters of its Table~1a (Table~\ref{tab:params}). Daily biomass growth is
 \begin{equation}
 \Delta B = \tau R\cdot \mathrm{RUE}\cdot(1+cq)\cdot f_{\mathrm{Solar}}\cdot f_{\mathrm{CO_2}}\cdot f_{\mathrm{Temp}}\cdot \min\{f_{\mathrm{Heat}},f_{\mathrm{Water}}\},
-\label{eq:simple}
+\label{eq:s-simple}
 \end{equation}
 where $R$ is the open-field radiation and $c$ a compensation of radiation-use efficiency under shade ($c=0$ in the main analysis; Section~\ref{sec:uncertainty}). The terms are as follows.
 \begin{itemize}
@@ -45,7 +45,7 @@ SIMPLE has a fixed harvest index and therefore ignores the high sensitivity of g
 The thermal-time requirement to maturity was calibrated for every site as the mean thermal time between the GGCMI sowing and maturity dates in the seasons that start in 2001--2014, and the canopy parameters were scaled accordingly. The cultivar is thus adapted to the present climate, and warming shortens the season. Growth stops smoothly once the thermal-time requirement is met. The seasons that start in 2015--2019 do not enter the calibration; an earlier version of the data set used all seasons, and the effect of that choice is reported in Section~\ref{sec:s-settings}. Yield is biomass multiplied by the (shade-adjusted) harvest index. Each site is represented by a rainfed and an irrigated sub-field in proportion to its SPAM irrigated fraction. Each sub-field carries its own array, so both yield \emph{and} electricity are area-weighted over the two sub-fields.
 
 \subsection{SALS: simulation-trained adaptive light sharing}\label{sec:sals}
-SALS learns a \emph{control network} $u_t=\pi_\omega(\mathbf{x}_t;g)$ (Algorithm~\ref{alg:sals}). It is a multilayer perceptron with two hidden layers of 64 units and a bounded-logit output, $u=\sigma(5\tanh(z/5))\in[0.007,0.993]$, which keeps gradients non-zero at the extremes. It chooses the daily light-sharing level of Eq.~\eqref{eq:phi}. Its inputs are the information available on day $t$:
+SALS learns a \emph{control network} $u_t=\pi_\omega(\mathbf{x}_t;g)$ (Algorithm~\ref{alg:sals}). It is a multilayer perceptron with two hidden layers of 64 units and a bounded-logit output, $u=\sigma(5\tanh(z/5))\in[0.007,0.993]$, which keeps gradients non-zero at the extremes. It chooses the daily light-sharing level of Eq.~\eqref{eq:s-phi}. Its inputs are the information available on day $t$:
 \begin{itemize}
 \item the crop and soil state: relative thermal time $\mathrm{TT}/T_{\mathrm{sum}}$, radiation interception $f_{\mathrm{Solar}}$, relative soil water and the previous day's ARID;
 \item a \emph{forecast} of the day's maximum temperature (relative to $T_{\mathrm{heat}}$ and $T_{\mathrm{opt}}$), irradiance and ET$_0$;
@@ -74,8 +74,8 @@ Each minibatch contains 512 pair-seasons, each simulated as a rainfed and an irr
   \State set $g_i$ to the site's sustainable density plus a perturbation; initialise crop and soil states
   \For{day $t=1,\dots,365$}
     \State $u_{it}\gets\pi_\omega(\mathbf{x}_{it};g_i)$ from state and noisy forecast if the crop is in the field, else $0$
-    \State hourly rotation (Eq.~\ref{eq:phi}), PV electricity, crop light, canopy temperature, ET$_0$
-    \State advance the soil-water balance and the SIMPLE crop state (Eq.~\ref{eq:simple})
+    \State hourly rotation (Eq.~\ref{eq:s-phi}), PV electricity, crop light, canopy temperature, ET$_0$
+    \State advance the soil-water balance and the SIMPLE crop state (Eq.~\ref{eq:s-simple})
   \EndFor
   \State $r_i\gets Y_i/Y_i^{\mathrm{open}}$, $e_i\gets E_i/E_{\mathrm{PV},i}$ (area-weighted); loss $\mathcal{L}$ (Eq.~\ref{eq:loss})
   \State back-propagate through the season; Adam update of $\omega$
@@ -132,7 +132,7 @@ For the estimate of scale, the mean electricity per hectare of each crop is mult
 \label{tab:params}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccccccccccccc}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccccccccccccc}
 \toprule
 Crop (cultivar) & $h$ & $T_{\mathrm{sum}}$ & HI & $I_{50A}$ & $I_{50B}$ & $T_{\mathrm{base}}$ & $T_{\mathrm{opt}}$ & RUE & $I_{50\max H}$ & $I_{50\max W}$ & $T_{\mathrm{heat}}$ & $T_{\mathrm{ext}}$ & $S_{\mathrm{CO_2}}$ & $S_{\mathrm{water}}$\\
 \midrule
@@ -142,5 +142,5 @@ Maize (McCurdy 84aa) & 0.6 & 2050 & 0.50 & 500 & 50 & 8 & 28 & 2.10 & 100 & 12 &
 Soybean (Williams 82) & 0.5 & 2350 & 0.40 & 600 & 200 & 6 & 27 & 0.86 & 120 & 20 & 36 & 50 & 0.07 & 0.9\\
 Potato (Sebago) & 0.2 & 2400 & 0.85 & 500 & 350 & 4 & 22 & 1.30 & 50 & 30 & 34 & 45 & 0.10 & 0.4\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}

@@ -1,5 +1,9 @@
-weighting,diff
-pairs,0.008687124708044062
-crop,0.007893822075669238
-area,0.009037430599115324
-production,0.010133500402330638
+a,b,weighting,diff
+SALS,CMA-ES schedule,pairs,0.008687124708044062
+SALS,CMA-ES schedule,crop,0.007893822075669238
+SALS,CMA-ES schedule,area,0.009037430599115324
+SALS,CMA-ES schedule,production,0.010133500402330638
+SALS,Crop-specific window,pairs,-7.417415116844038e-05
+SALS,Crop-specific window,crop,-0.0007703941466084461
+SALS,Crop-specific window,area,0.0006829705722184187
+SALS,Crop-specific window,production,0.002262027415422441

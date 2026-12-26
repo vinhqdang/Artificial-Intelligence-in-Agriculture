@@ -1,51 +1,44 @@
-# Light-sharing control for tracker-based agrivoltaics under a yield floor
+# Tracker control for agrivoltaics under a yield floor
 
-Code, data pipeline and manuscript for a study prepared for submission to a journal on agricultural systems.
+Code, data pipeline and manuscript of a study prepared for *Smart Agricultural Technology* (see `SUBMISSION.md` for the history).
 
-A differentiable agrivoltaic simulator (solar geometry, single-axis trackers with backtracking,
-PV output, crop light and microclimate, soil water, SIMPLE crop model with a flowering-stage
-shade penalty) is used to train a neural controller (SALS) that sets the daily light-sharing
-level of the trackers, maximising electricity under a 90 % yield-retention floor. All
-controllers are compared under the same deployable protocol: the array density (GCR) of a site
-is chosen from its 2001-2014 seasons only, and performance is measured on geographically
-held-out sites and on the years 2015-2019, for 400 crop-site pairs (wheat, rice, maize,
-soybean, potato) in baseline, +1.5, +2 and +3 degC climates.
+A differentiable simulator (solar geometry, single-axis trackers with backtracking, PV output, light at the crop, soil water, SIMPLE crop model with a shade penalty around flowering) is used to train a neural controller (SALS, simulation-trained adaptive light sharing) that decides every day how much light the modules leave to the crop. It is compared with standard tracking, written rules and optimised schedules. The array density of a site is chosen from its 2001-2014 seasons so that the mean yield stays at 90 % of the open field, and results are for the years 2015-2019 of 222 crop-site pairs held out in three spatial splits (400 pairs in total; wheat, rice, maize, soybean, potato).
+
+Main result: sharing light according to crop phenology raises the land-equivalent ratio from 1.10 to 1.26, optimised schedules reach 1.30-1.31, and a window with two dates per crop does as well as the neural controller.
 
 ## Layout
 
 | path | content |
 |------|---------|
-| `src/select_sites.py` | area-weighted sampling of cropland sites (SPAM 2010) and crop calendars (GGCMI Phase 3) |
-| `src/download_weather.py` | NASA POWER daily weather 2001-2020 |
-| `src/physics.py` | solar geometry, trackers, PV, crop light, FAO-56 ET0, SIMPLE crop model (PyTorch) |
-| `src/data.py` | season tensors for the four climates |
-| `src/simulate.py` | differentiable day-by-day rollout, forecast noise |
-| `src/sals.py` | controller, training objective, rule baselines, behaviour-cloning warm start |
-| `src/run_train.py` | training (seeds, spatial splits, ablations, floor-conditioned and chance-constrained variants) |
-| `src/evaluate_grid.py` | evaluation of all controllers over a GCR grid on held-out sites (restartable) |
-| `src/analysis.py`, `src/trajectories.py`, `src/run_extra.py` | history-based design selection, tables, statistics, figures, extra experiments |
-| `src/validate_pv.py` | benchmark of the PV model against PVGIS |
-| `src/run_all_training.sh`, `src/run_all_eval.sh`, `src/run_all_extra.sh` | experiment queues |
-| `src/shade_ml.py`, `src/shade_ml_fit.py` | hierarchical shade-response model learned from the public meta-analysis data in `data/laub/` (leave-one-study-out validation, bootstrap curves) |
-| `src/calibrate_shade.py`, `src/calibrate_gradient.py` | calibration of the simulator's shade response: one-parameter fit to published curves, and gradient-based randomised-MAP ensembles (E1 hand-read curves, E2 learned curves, E3 with between-study spread) |
-| `src/tune_feedback.py`, `src/tune_phenology.py` | tuning of the feedback rule and of the phenology-rule window on training seasons |
-| `src/analysis_variants.py`, `src/analysis_robust.py`, `src/analysis_robust_ci.py`, `src/analysis_final.py`, `src/analysis_ctl.py`, `src/analysis_sens.py` | sensitivity to the shade response, robust/adaptive controllers, design under uncertainty (leave-one-out, margin baseline, out of ensemble, three splits), tuned-rule and CMA-ES comparison, layout and window sensitivities |
-| `src/analysis_cost.py`, `src/analysis_cost_opt.py`, `src/analysis_cost_sens.py`, `src/analysis_cost_ci.py`, `src/cost.py` | illustrative economics (assumed parameters), net-optimal density, sensitivities, intervals |
-| `src/tune_phenology.py`, `src/tune_ramp.py` | grid-tuned window and CMA-ES schedule on training seasons |
-| `run_*.sh` (robust, member, split, review, layouts, window, ramp) | restartable evaluation drivers for those analyses |
-| `data/sites.csv` | the 400 crop-site pairs |
-| `data/shade_posterior*.json` | shade-response ensembles E1, E2, E3 |
-| `results/` | result tables (CSV) |
-| `manuscript/` | LaTeX source (elsarticle) and figures |
+| `src/select_sites.py`, `src/download_weather.py`, `src/data.py` | cropland sites and calendars, NASA POWER weather, season tensors |
+| `src/physics.py`, `src/simulate.py` | trackers, PV, light, soil water and crop model; differentiable daily rollout |
+| `src/sals.py`, `src/run_train.py` | controller, rules, training |
+| `src/tune_phenology.py`, `src/tune_budget.py`, `src/tune_ramp.py`, `src/tune_crop_window.py` | tuned window, light-budget rule, CMA-ES schedule, crop-specific window |
+| `src/shade_ml*.py`, `src/calibrate_gradient.py`, `src/ensemble_spread.py` | shade response from the meta-analysis in `data/laub/`; ensembles E2 and E3 |
+| `src/components.py`, `src/pooled.py` | one rollout per controller and density, from which every shade response is computed; common evaluation protocol |
+| `src/analysis_main.py` | main comparison, contrasts, equivalence tests, groups |
+| `src/analysis_response.py` | ranking under other responses, design margins, conformal calibration, design network |
+| `src/analysis_secondary.py`, `src/deployment.py` | costs, warming, settings, ablations, resolution, scale; virtual deployment at the trial sites |
+| `src/validate_pv*.py`, `src/analysis_pvbias.py`, `src/validate_tracker.py`, `src/analysis_tracker_decision.py` | comparison with PVGIS and pvlib; field trials under trackers |
+| `src/make_tables.py`, `src/figures_revision.py`, `src/fig_*.py` | tables and figures of the manuscript |
+| `run_revision_training.sh`, `run_revision_eval.sh` | training, tuning and evaluation queues of the current version |
+| `data/` | sites, shade-response ensembles, tracker trials with sources |
+| `results/` | result tables; files starting with `rev_` belong to the current version |
+| `manuscript/` | LaTeX source and figures (`build.sh` compiles the supplement and the main text) |
+
+The other scripts in `src/` and the other `run_*.sh` files belong to earlier versions of the analysis and are kept for reference.
 
 ## Reproduction
 
 ```bash
-pip install torch numpy pandas scipy pyarrow xarray netCDF4 matplotlib cartopy
+pip install torch numpy pandas scipy pyarrow xarray netCDF4 matplotlib cartopy cma
 # inputs: SPAM 2010 v2r0 harvested / physical area CSV, GGCMI Phase 3 calendars (see select_sites.py)
 python src/select_sites.py && python src/download_weather.py && python src/data.py
-bash src/run_all_training.sh && bash src/run_all_eval.sh && bash src/run_all_extra.sh
-cd manuscript && pdflatex main && bibtex main && pdflatex main && pdflatex main
+bash run_revision_training.sh
+for s in 0 1 2; do python src/tune_crop_window.py $s; done
+bash run_revision_eval.sh
+python src/analysis_main.py && python src/analysis_response.py ranking design conformal network && python src/analysis_secondary.py && python src/deployment.py
+python src/figures_revision.py && python src/make_tables.py && bash manuscript/build.sh
 ```
 
-The pipeline runs on a 4-core CPU; each training run takes about 20 minutes.
+On four CPU cores the training and tuning take about two hours and the evaluation several hours.

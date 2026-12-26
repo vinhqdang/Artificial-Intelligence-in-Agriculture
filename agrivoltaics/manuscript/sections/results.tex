@@ -45,10 +45,36 @@ The day on which sharing ends matters. If the modules stay turned away from the 
 The floor holds on average and not for every season or site. With all controllers, retention is at least 0.9 in 55 to 65\% of the seasons and at 61 to 68\% of the pairs. Mean retention is lowest for soybean (0.889) and in Latin America and Oceania (0.886), and weighting by production lowers it for maize to 0.892 (Table~\ref{S-tab:s-groups}). Weighting the crops by area or by production instead of equally lowers the LER by at most 0.02 and leaves the order of the controllers unchanged (Table~\ref{tab:r-main}). <<SETTINGS>>
 
 \subsection{RQ2: learned control against an optimised schedule}\label{sec:r-learning}
-<<RQ2>>
+SALS has an advantage over the CMA-ES schedule that is small and detectable. At the designed densities it is $+0.009$ in LER (0.004 to 0.014), with SALS better at 70\% of the pairs, and it has the same sign in every spatial split and for every training seed (Table~\ref{tab:r-contrasts}; Table~\ref{S-tab:s-splits}). The two are not equivalent for the margin of 0.01 at the designed densities (90\% interval 0.005 to 0.013); at matched retention the advantage is $+0.006$ and lies within the margin (Table~\ref{S-tab:s-equivalence}). The optimised schedule reaches 82\% of the gain of SALS over the phenology rule.
+
+The advantage does not come from daily adaptation. SALS is told which crop it controls, whereas the CMA-ES schedule is the same for all crops, and by crop the picture is uneven: SALS gains 0.021 for wheat, 0.015 for potato and 0.010 for rice, has no clear gain for maize (0.005, interval $-0.001$ to 0.014) and loses 0.013 for soybean. For wheat the common schedule is even worse than the written rule. We therefore gave the simple schedule the same information, a start and an end for each crop (Table~\ref{S-tab:s-tuned}). In the three splits these windows start at 10\% of the thermal time for wheat, 17.5\% for potato, 22.5 to 25\% for maize and soybean and 27.5 to 30\% for rice, and end at 85\% for potato and at 95 to 97.5\% for the others. The crop-specific window reaches an LER of 1.311, the same as SALS (difference 0.000, $-0.004$ to $+0.004$). The two are equivalent for margins down to 0.005 at the designed densities, and at matched retention the difference is $-0.003$ ($-0.006$ to 0.000), in favour of the window. In the main analysis ten numbers that can be read from a table thus do as well as 5441 trained weights with daily weather, soil and crop inputs. This comparison was added after the results by crop were known; the windows themselves were fitted on training sites only.
+
+Fig.~\ref{fig:m-trajectory} shows what the network has learned. It shares almost no light at the start of the season, all of it in the middle and little towards maturity. The optimised schedules do the same with sharper edges.
+
+\input{tables/r_contrasts}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.65\textwidth]{figures/trajectory.pdf}
+\caption{Light sharing against relative thermal time at a ground coverage of 0.15 on the test seasons of split~0: mean (line) and 10--90\% range over days (band) of SALS, the CMA-ES schedule and the phenology rule. The range contains the differences between crops. Grey: critical period of the harvest index assumed in training.}
+\label{fig:m-trajectory}
+\end{figure}
 
 \subsection{RQ3: does the ranking survive another shade response?}\label{sec:r-ranking}
-<<RANKING>>
+The controllers were trained and tuned under one response of the crop. Table~\ref{tab:r-ranking} and Fig.~\ref{fig:m-ranking} show what remains when the crop follows another one and the density is designed again. Two results are robust. Light sharing with the phenology rule is better than standard tracking under all 32 responses (by 0.14 to 0.26), and the CMA-ES schedule is better than the phenology rule under all of them (by 0.030 to 0.065).
+
+The order of SALS and the simple schedules is not robust. SALS stays ahead of the common CMA-ES schedule under all 24 ensemble members (mean $+0.021$ for E2 and $+0.017$ for E3) and falls behind it if the critical period of the harvest index is late, at 0.60 to 0.80 of the thermal time ($-0.011$, $-0.021$ to $-0.002$). Against the crop-specific window it gains 0.009 on average under the ensembles, of which 0.002 remain at matched retention, and it loses 0.019 (0.011 to 0.030) for a late critical period and 0.006 for a broad one. The reason can be seen in Fig.~\ref{fig:m-trajectory}: the network gradually reduces light sharing after the end of the critical period that was assumed in training. It appears to have learned the assumption about the crop together with the crop. The windows share light until shortly before maturity and lose less if the assumption is wrong.
+
+A network trained on the 12 members of E2 instead of the main response did not solve this. It was worse than SALS on average, also under the responses on which it was trained (Table~\ref{S-tab:s-ensemblecontrol}).
+
+\input{tables/r_ranking}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/ranking.pdf}
+\caption{Differences in LER between controllers under other shade responses, with the density designed again: fixed responses and critical periods with 95\% block-bootstrap intervals, and the 12 members of each ensemble (dots). Grey band: $\pm0.01$.}
+\label{fig:m-ranking}
+\end{figure}
 
 \subsection{RQ3: designing the density under uncertainty}\label{sec:r-design}
 Table~\ref{tab:r-design} and Fig.~\ref{fig:m-design} show what happens to a density that is chosen under one response when the crop follows another. If the density is designed for the mean of the ensemble and the crop follows another member, 57\% (50 to 63) of the pairs keep the floor. Knowing the true response does not solve the problem: 64\% (53 to 74) of the pairs keep it, because the density is chosen from the weather of 2001--2014 and judged on that of 2015--2019, and a design that just meets the floor in the past misses it about every third time. Raising the design floor to 0.92 brings the share to 84\% at a cost of 0.064 in LER, and 0.94 to 96\% at a cost of 0.142.

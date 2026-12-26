@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering\scriptsize
+\caption{Ranking of the controllers when the shade response changes. The controllers are those trained and tuned under the main response; the density is designed again under each response. LER of the CMA-ES schedule and differences in LER, with 95\% block-bootstrap intervals for the single responses.}\label{tab:r-ranking}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccccc}
+\toprule
+ & & \multicolumn{3}{c}{CMA-ES schedule minus} & \multicolumn{2}{c}{SALS minus}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Shade response & LER & Standard tracking & Seasonal, simulated maturity & Phenology rule & CMA-ES schedule & Crop-specific window\\
+\midrule
+\multicolumn{7}{l}{\emph{Fixed responses}}\\
+Proportional growth (main analysis) & 1.302 & $+$0.206 ($+$0.175 to $+$0.240) & $+$0.062 ($+$0.042 to $+$0.084) & $+$0.040 ($+$0.026 to $+$0.056) & $+$0.009 ($+$0.004 to $+$0.014) & 0.000 ($-$0.004 to $+$0.004)\\
+Calibrated to the meta-analysis & 1.336 & $+$0.221 ($+$0.190 to $+$0.256) & $+$0.063 ($+$0.044 to $+$0.085) & $+$0.040 ($+$0.026 to $+$0.057) & $+$0.010 ($+$0.005 to $+$0.016) & 0.000 ($-$0.003 to $+$0.004)\\
+Fitted to field trials & 1.641 & $+$0.270 ($+$0.239 to $+$0.305) & $+$0.092 ($+$0.074 to $+$0.113) & $+$0.064 ($+$0.051 to $+$0.080) & $+$0.011 ($+$0.005 to $+$0.017) & $+$0.009 ($+$0.004 to $+$0.014)\\
+Harsh & 1.236 & $+$0.175 ($+$0.149 to $+$0.205) & $+$0.056 ($+$0.038 to $+$0.077) & $+$0.039 ($+$0.025 to $+$0.056) & $+$0.005 ($+$0.002 to $+$0.009) & $-$0.002 ($-$0.005 to $+$0.001)\\
+\multicolumn{7}{l}{\emph{Critical period of the harvest index}}\\
+No harvest-index penalty & 1.490 & $+$0.267 ($+$0.236 to $+$0.301) & $+$0.058 ($+$0.038 to $+$0.079) & $+$0.030 ($+$0.015 to $+$0.046) & $+$0.024 ($+$0.018 to $+$0.032) & $+$0.008 ($+$0.004 to $+$0.013)\\
+Early period 0.30--0.50 & 1.300 & $+$0.204 ($+$0.173 to $+$0.238) & $+$0.062 ($+$0.043 to $+$0.083) & $+$0.040 ($+$0.026 to $+$0.056) & $+$0.010 ($+$0.005 to $+$0.015) & $+$0.004 (0.000 to $+$0.008)\\
+Late period 0.60--0.80 & 1.305 & $+$0.209 ($+$0.179 to $+$0.244) & $+$0.062 ($+$0.043 to $+$0.084) & $+$0.040 ($+$0.025 to $+$0.056) & $-$0.011 ($-$0.021 to $-$0.002) & $-$0.019 ($-$0.030 to $-$0.011)\\
+Broad period 0.30--0.80 & 1.302 & $+$0.206 ($+$0.175 to $+$0.240) & $+$0.061 ($+$0.042 to $+$0.083) & $+$0.040 ($+$0.025 to $+$0.056) & $+$0.002 ($-$0.004 to $+$0.007) & $-$0.006 ($-$0.011 to $-$0.002)\\
+\multicolumn{7}{l}{\emph{Ensembles: mean (smallest to largest) over the 12 members}}\\
+E2 & 1.588 (1.527--1.684) & $+$0.289 ($+$0.270 to $+$0.305) & $+$0.074 ($+$0.059 to $+$0.095) & $+$0.047 ($+$0.033 to $+$0.064) & $+$0.021 ($+$0.010 to $+$0.030) & $+$0.009 ($+$0.006 to $+$0.011)\\
+E3 & 1.630 (1.545--1.776) & $+$0.277 ($+$0.257 to $+$0.309) & $+$0.080 ($+$0.065 to $+$0.092) & $+$0.054 ($+$0.039 to $+$0.065) & $+$0.017 ($+$0.008 to $+$0.026) & $+$0.009 ($+$0.006 to $+$0.012)\\
+\bottomrule
+\end{tabular}}
+\end{table}

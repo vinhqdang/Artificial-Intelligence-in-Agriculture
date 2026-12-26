@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Paired differences in LER between controllers, at the designed densities and at a matched test retention of 0.90, with 95\% intervals from a bootstrap over 10\textdegree{} blocks. Better: share of pairs with a positive difference.}\label{tab:r-contrasts}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Designed density} & \multicolumn{3}{c}{Matched retention}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Contrast & Difference & 95\% interval & Better (\%) & Difference & 95\% interval & Pairs\\
+\midrule
+SALS $-$ crop-specific window & 0.000 & $-$0.004 to $+$0.004 & 46 & $-$0.003 & $-$0.006 to 0.000 & 212\\
+SALS $-$ CMA-ES schedule & $+$0.009 & $+$0.004 to $+$0.014 & 70 & $+$0.006 & $+$0.002 to $+$0.011 & 212\\
+SALS $-$ tuned window & $+$0.018 & $+$0.012 to $+$0.026 & 78 & $+$0.014 & $+$0.010 to $+$0.020 & 212\\
+SALS $-$ phenology rule & $+$0.049 & $+$0.035 to $+$0.066 & 82 & $+$0.043 & $+$0.031 to $+$0.057 & 213\\
+Crop-specific window $-$ CMA-ES schedule & $+$0.009 & $+$0.006 to $+$0.012 & 75 & $+$0.009 & $+$0.006 to $+$0.012 & 212\\
+CMA-ES schedule $-$ tuned window & $+$0.009 & $+$0.004 to $+$0.016 & 57 & $+$0.009 & $+$0.003 to $+$0.015 & 213\\
+CMA-ES schedule $-$ phenology rule & $+$0.040 & $+$0.026 to $+$0.056 & 72 & $+$0.037 & $+$0.023 to $+$0.053 & 213\\
+CMA-ES schedule $-$ seasonal, simulated maturity & $+$0.062 & $+$0.042 to $+$0.084 & 77 & $+$0.056 & $+$0.037 to $+$0.076 & 213\\
+CMA-ES schedule $-$ seasonal, calendar maturity & $+$0.065 & $+$0.046 to $+$0.088 & 82 & $+$0.058 & $+$0.040 to $+$0.079 & 213\\
+CMA-ES schedule $-$ seasonal, extended window & $+$0.099 & $+$0.077 to $+$0.125 & 99 & $+$0.092 & $+$0.072 to $+$0.113 & 213\\
+CMA-ES schedule $-$ standard tracking & $+$0.206 & $+$0.175 to $+$0.240 & 100 & $+$0.194 & $+$0.170 to $+$0.222 & 212\\
+\bottomrule
+\end{tabular}}
+\end{table}

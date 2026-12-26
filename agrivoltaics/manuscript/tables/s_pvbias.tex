@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{LER with the electricity of arrays and reference plant corrected by the ratio of the pvlib to the simulated irradiance, and by its square.}\label{tab:s-pvbias}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lccc}
+\toprule
+Quantity & Main analysis & Corrected & Squared ratio\\
+\midrule
+Standard tracking & 1.097 & 1.101 & 1.105\\
+Phenology rule & 1.262 & 1.266 & 1.270\\
+CMA-ES schedule & 1.302 & 1.306 & 1.310\\
+SALS & 1.311 & 1.315 & 1.319\\
+SALS $-$ CMA-ES schedule & $+$0.0087 ($+$0.0039 to $+$0.0138) & $+$0.0088 ($+$0.0040 to $+$0.0139) & $+$0.0088 ($+$0.0041 to $+$0.0139)\\
+CMA-ES schedule $-$ Phenology rule & $+$0.0401 ($+$0.0256 to $+$0.0565) & $+$0.0401 ($+$0.0257 to $+$0.0563) & $+$0.0401 ($+$0.0259 to $+$0.0562)\\
+CMA-ES schedule $-$ Standard tracking & $+$0.2057 ($+$0.1749 to $+$0.2402) & $+$0.2057 ($+$0.1754 to $+$0.2398) & $+$0.2057 ($+$0.1759 to $+$0.2394)\\
+\bottomrule
+\end{tabular}}
+\end{table}

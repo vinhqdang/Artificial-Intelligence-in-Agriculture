@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{SALS minus the two optimised schedules in LER by spatial split (mean of three seeds) and by training seed (pooled over splits).}\label{tab:s-splits}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Designed density} & \multicolumn{3}{c}{Matched retention}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Subset & Pairs & Difference & 95\% interval & Pairs & Difference & 95\% interval\\
+\midrule
+\multicolumn{7}{l}{\emph{SALS minus the CMA-ES schedule}}\\
+Split 0 & 95 & $+$0.0106 & $+$0.0018 to $+$0.0200 & 92 & $+$0.0065 & $-$0.0020 to $+$0.0149\\
+Split 1 & 78 & $+$0.0108 & $+$0.0047 to $+$0.0169 & 72 & $+$0.0089 & $+$0.0038 to $+$0.0143\\
+Split 2 & 98 & $+$0.0073 & $+$0.0019 to $+$0.0145 & 95 & $+$0.0048 & $+$0.0010 to $+$0.0101\\
+Seed 0 & 222 & $+$0.0091 & $+$0.0042 to $+$0.0145 & 212 & $+$0.0054 & $+$0.0013 to $+$0.0097\\
+Seed 1 & 222 & $+$0.0086 & $+$0.0039 to $+$0.0137 & 212 & $+$0.0064 & $+$0.0021 to $+$0.0112\\
+Seed 2 & 222 & $+$0.0083 & $+$0.0036 to $+$0.0133 & 212 & $+$0.0062 & $+$0.0017 to $+$0.0110\\
+\multicolumn{7}{l}{\emph{SALS minus crop-specific window}}\\
+Split 0 & 95 & $+$0.0004 & $-$0.0054 to $+$0.0057 & 92 & $-$0.0033 & $-$0.0099 to $+$0.0015\\
+Split 1 & 78 & $+$0.0010 & $-$0.0032 to $+$0.0047 & 72 & $-$0.0004 & $-$0.0050 to $+$0.0039\\
+Split 2 & 98 & $+$0.0005 & $-$0.0051 to $+$0.0080 & 95 & $-$0.0021 & $-$0.0059 to $+$0.0017\\
+Seed 0 & 222 & $+$0.0004 & $-$0.0033 to $+$0.0046 & 212 & $-$0.0035 & $-$0.0070 to $-$0.0002\\
+Seed 1 & 222 & $-$0.0001 & $-$0.0038 to $+$0.0038 & 212 & $-$0.0025 & $-$0.0060 to $+$0.0006\\
+Seed 2 & 222 & $-$0.0005 & $-$0.0039 to $+$0.0032 & 212 & $-$0.0028 & $-$0.0065 to $+$0.0004\\
+\bottomrule
+\end{tabular}}
+\end{table}

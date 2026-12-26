@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Density design with the CMA-ES schedule when the shade response is uncertain. Belief: mean of the other members of the ensemble. Share of held-out pairs whose mean test retention is at least 0.9 (95\% block-bootstrap interval) and LER. Fixed responses: mean over the four fixed responses, which lie partly outside the ensemble (Table~\ref{tab:r-stress}).}\label{tab:r-design}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{Truth: member of E2} & \multicolumn{2}{c}{Truth: fixed response, belief E2} & \multicolumn{2}{c}{Truth: member of E3}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Design rule & At floor (\%) & LER & At floor (\%) & LER & At floor (\%) & LER\\
+\midrule
+Mean response, floor 0.90 & 57 (50--63) & 1.591 & 28 (23--34) & 1.524 & 60 (56--65) & 1.634\\
+Margin: floor 0.92 & 84 (78--89) & 1.527 & 36 (30--42) & 1.465 & 75 (70--80) & 1.577\\
+Margin: floor 0.94 & 96 (93--98) & 1.449 & 47 (41--52) & 1.394 & 89 (85--92) & 1.507\\
+Margin: floor 0.96 & 99 (97--100) & 1.354 & 68 (61--74) & 1.308 & 96 (93--97) & 1.419\\
+Margin: floor 0.98 & 99 (98--100) & 1.226 & 89 (85--93) & 1.196 & 98 (97--99) & 1.295\\
+True response known & 64 (53--74) & 1.588 & 67 (55--78) & 1.379 & 68 (58--78) & 1.630\\
+Conformal margin, target 90\% & 92 (88--95) & 1.483 & 40 (34--46) & 1.425 & -- & --\\
+Conformal margin, target 85\% & 88 (83--92) & 1.509 & 38 (32--44) & 1.448 & -- & --\\
+Conformal margin, target 80\% & 84 (78--89) & 1.527 & 36 (30--42) & 1.465 & -- & --\\
+\bottomrule
+\end{tabular}}
+\end{table}
