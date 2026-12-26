@@ -141,7 +141,7 @@ def failures():
     for sc in ("baseline", "+1.5C", "+2C", "+3C"):
         yo = Q.refs(sc)[0][u]
         for c in range(5):
-            y = yo[CROP[u] == c]; rows.append(dict(scenario=sc, crop=CROPS[c], seasons=y.size, **{f"below_{t:g}": int((y < t).sum()) for t in (0.05, 0.1, 0.2, 0.5)}, test_below_02=int((y[:, Q.TE] < 0.2).sum()), pairs_all_left_out=int((y < 0.2).all(1).sum())))
+            y = yo[CROP[u] == c]; rows.append(dict(scenario=sc, crop=CROPS[c], seasons=y.size, **{f"below_{t:g}": int((y < t).sum()) for t in (0.05, 0.1, 0.2, 0.5)}, test_below_02=int((y[:, Q.TE] < 0.2).sum()), pairs_all_left_out=int((y[:, Q.TE] < 0.2).all(1).sum())))
     save(pd.DataFrame(rows), "failures"); rows = []
     for m, sp, nm, tag in Q.controllers(["Standard tracking", "Phenology rule", "CMA-ES schedule", "SALS"], seeds=(0,)):
         t = Q.Grid(tag, nm).restrict(Q.held(sp)); ix = Q.design(t); y = Q.at(t.y, t.g, ix, Q.FINE, np.nan); y = np.where((ix < 0)[:, None], t.yo, y); dy = (y - t.yo)[:, Q.TE]; yo = t.yo[:, Q.TE]
