@@ -69,3 +69,11 @@ Open items before submitting:
 - Manuscript reference number: to be added when the confirmation e-mail arrives.
 - Still open: the generative-AI declaration (decide and, if applicable, add), the deposit of code and results with a DOI (the data statement says it will be cited before publication), and the date and reference number above.
 - If returned for scope again: Smart Agricultural Technology or Biosystems Engineering.
+
+## Outcome of the Computers and Electronics in Agriculture submission
+- Manuscript reference: COMPAG-D-26-11872.
+- Editorial decision, reported 2026-12-26: rejected after initial evaluation, without external review, as not appropriate for the journal's readership. No specific comments were given (the reviewer section of the notice is empty).
+- The notice carries the earlier title ("Light-sharing control for tracker-based agrivoltaics under a yield floor: ..."), not the title of the package prepared for this journal; check in Editorial Manager which title and files were actually submitted.
+- Transfer offer: Agricultural Systems, which already returned the manuscript for scope (AGSY-D-26-04991). The notice also mentions Smart Agricultural Technology in its text, but does not list it as a transfer target.
+- The notice advises reducing text similarity and checking the English before a transfer; no similarity figure was given.
+- All three submissions so far (AIA-D-26-01992, AGSY-D-26-04991, COMPAG-D-26-11872) were returned without external review.
