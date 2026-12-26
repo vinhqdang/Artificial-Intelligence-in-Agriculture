@@ -13,11 +13,14 @@ win() { python3 -c "
 import pandas as pd; d=pd.read_csv('results/phenology_tuning' + ('' if $1==0 else '_split$1') + '.csv'); r=d.loc[d.e_at_floor.idxmax()]; print(f'{r.a:g},{r.b:g}')"; }
 bud() { python3 -c "
 import json; d=json.load(open('results/budget_tuning_split$1.json')); print(','.join(f'{x:g}' for x in d['window']+d['target']))"; }
+cwin() { python3 -c "
+import json; d=json.load(open('results/crop_window_split$1.json')); print(','.join(f'{x:g}' for x in d['a']+d['b']))"; }
 for sp in 0 1 2; do R[$sp]=ramp:$(ramp $sp); W[$sp]=window:$(win $sp); B[$sp]=budget:$(bud $sp); done
 C="python3 src/components.py"
 {
   for m in static phenology seasonal seasonal_calendar seasonal_physio stress; do echo "$C u $m"; done
   for sp in 0 1 2; do for m in ${R[$sp]} ${W[$sp]} ${B[$sp]} net:sals_s${sp}_seed0 net:sals_s${sp}_seed1 net:sals_s${sp}_seed2; do echo "$C $sp $m"; done; done
+  for sp in 0 1 2; do echo "$C $sp cropwindow:$(cwin $sp)"; done
   echo "$C 0 net:abl_nostress"; echo "$C 0 net:abl_baseonly"; echo "$C 0 net:rob2_s0"
   echo "$C u phenology step=0.005"
   for sp in 0 1 2; do for m in ${R[$sp]} net:sals_s${sp}_seed0 net:sals_s${sp}_seed1 net:sals_s${sp}_seed2; do echo "$C $sp $m step=0.005"; done; done
