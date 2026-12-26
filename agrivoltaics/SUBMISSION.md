@@ -103,7 +103,10 @@ Open items before submitting:
   - Design rules repeated with the crop-specific window; severity of the misses and distribution of retention also for 2020-2024; differences by crop moved to the main text.
   - Sensitivity to the rotation rate of the tracker (60 and 30 degrees per hour).
   - Wording: historical mean-retention constraint instead of strict floor; margin and conditions of the economic difference in the abstract.
+- Authors: Quang-Vinh Dang (British University Vietnam; submitting author; ORCID 0000-0002-3877-8024), Dat Le (Ho Chi Minh City University of Economics and Finance; corresponding author; ORCID 0009-0005-5038-8570), Minh Ngoc Dinh (Millennia Education; ORCID 0000-0003-4026-6068).
 - Open items before submitting:
+  - CRediT roles of Dat Le and Minh Ngoc Dinh: placeholders "[roles to be confirmed]" in the manuscript must be replaced.
+  - Confirm with both co-authors: competing interests, funding, the statement on generative AI, approval of the final version.
   - DONE: the maize article (Sanchez et al. 2026) was checked in its preprint (10.2139/ssrn.5039911): yields, planting and harvest dates, hybrid, ground coverage and shading below the contiguous modules agree with the data used. The preprint gives 0-20% for the checkerboard modules where the extraction tables give a mean of 12%; both ends were run and the conclusions do not change. The published version (10.1038/s44264-026-00141-0) has not been read.
   - Declaration of generative AI use: added before the reference list (support for coding and writing). The template of the guide has a field for the name of the tool; no name is given.
   - Full postal address of the affiliation on the title page.
