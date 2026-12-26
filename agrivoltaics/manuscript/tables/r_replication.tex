@@ -1,17 +1,17 @@
 \begin{table}[t]
 \centering\footnotesize
-\caption{Out-of-time replication with networks, schedules and densities frozen. Test seasons 2015--2019 (222 pairs) and new seasons 2020--2024 (222 pairs). $E$: electricity (MWh\,ha$^{-1}$\,yr$^{-1}$). Lower part: differences in LER with 95\% block-bootstrap intervals.}\label{tab:r-replication}
+\caption{Out-of-time replication with networks, schedules and densities frozen. Test seasons 2015--2019 (222 pairs) and new seasons 2020--2024 (222 pairs). $E$: electricity (MWh\,ha$^{-1}$\,yr$^{-1}$). At floor: share of seasons and of pairs (\%). Lower part: differences in LER with 95\% block-bootstrap intervals.}\label{tab:r-replication}
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccccccc}
 \toprule
  & \multicolumn{4}{c}{2015--2019} & \multicolumn{4}{c}{2020--2024}\\
 \cmidrule(lr){2-5}\cmidrule(lr){6-9}
-Controller & $E$ & Retention & Pairs at floor (\%) & LER & $E$ & Retention & Pairs at floor (\%) & LER\\
+Controller & $E$ & Retention & At floor & LER & $E$ & Retention & At floor & LER\\
 \midrule
-Standard tracking & 263 & 0.901 & 68 & 1.097 & 262 & 0.903 & 70 & 1.099\\
-Phenology rule & 492 & 0.901 & 63 & 1.262 & 493 & 0.903 & 58 & 1.266\\
-CMA-ES schedule & 543 & 0.902 & 66 & 1.302 & 543 & 0.907 & 62 & 1.307\\
-Crop-specific window & 555 & 0.902 & 64 & 1.311 & 555 & 0.907 & 59 & 1.317\\
-SALS & 557 & 0.902 & 65 & 1.311 & 557 & 0.906 & 62 & 1.316\\
+Standard tracking & 263 & 0.901 & 65 / 68 & 1.097 & 262 & 0.903 & 63 / 70 & 1.099\\
+Phenology rule & 492 & 0.901 & 56 / 63 & 1.262 & 493 & 0.903 & 53 / 58 & 1.266\\
+CMA-ES schedule & 543 & 0.902 & 57 / 66 & 1.302 & 543 & 0.907 & 52 / 62 & 1.307\\
+Crop-specific window & 555 & 0.902 & 56 / 64 & 1.311 & 555 & 0.907 & 52 / 59 & 1.317\\
+SALS & 557 & 0.902 & 58 / 65 & 1.311 & 557 & 0.906 & 53 / 62 & 1.316\\
 \midrule
 SALS $-$ crop-specific window & \multicolumn{4}{c}{$-$0.0001 ($-$0.0036 to $+$0.0039)} & \multicolumn{4}{c}{$-$0.0004 ($-$0.0038 to $+$0.0035)}\\
 SALS $-$ CMA-ES schedule & \multicolumn{4}{c}{$+$0.0087 ($+$0.0039 to $+$0.0138)} & \multicolumn{4}{c}{$+$0.0089 ($+$0.0043 to $+$0.0141)}\\

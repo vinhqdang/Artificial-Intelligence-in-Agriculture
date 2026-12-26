@@ -307,11 +307,11 @@ def s_decision():
 @table
 def r_replication():
     d = rd("rev_replication"); c = rd("rev_replication_contrasts"); rows = []; S = ("2015-2019", "2020-2024"); g = d.set_index(["seasons", "method"])
-    for m in FIVE: rows.append([m, *[f(g[k][(s, m)], n) for s in S for k, n in (("E", 0), ("retention", 3), ("pairs_ok", 0), ("LER", 3))]])
+    for m in FIVE: rows.append([m, *[(f"{f(g.seasons_ok[(s, m)], 0)} / {f(g.pairs_ok[(s, m)], 0)}" if k == "ok" else f(g[k][(s, m)], n)) for s in S for k, n in (("E", 0), ("retention", 3), ("ok", 0), ("LER", 3))]])
     rows.append(r"\midrule")
     for a, b in (("SALS", CW), ("SALS", "CMA-ES schedule"), (CW, "CMA-ES schedule"), ("CMA-ES schedule", "Phenology rule"), ("Phenology rule", "Standard tracking")):
         q = c[(c.a == a) & (c.b == b)].set_index("seasons"); rows.append(f"{a} $-$ {b if b[1] == 'M' else b.lower()} & " + " & ".join(rf"\multicolumn{{4}}{{c}}{{{f(q['diff'][s], 4, True)} ({ci(q.loc[s], d=4)})}}" for s in S) + r"\\")
-    n = d.groupby("seasons").pairs.max(); put("r_replication", f"Out-of-time replication with networks, schedules and densities frozen. Test seasons 2015--2019 ({int(n[S[0]])} pairs) and new seasons 2020--2024 ({int(n[S[1]])} pairs). $E$: electricity (MWh\\,ha$^{{-1}}$\\,yr$^{{-1}}$). Lower part: differences in LER with 95\\% block-bootstrap intervals.", "tab:r-replication", "lcccccccc", [r" & \multicolumn{4}{c}{2015--2019} & \multicolumn{4}{c}{2020--2024}", r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}", r"Controller & $E$ & Retention & Pairs at floor (\%) & LER & $E$ & Retention & Pairs at floor (\%) & LER"], rows)
+    n = d.groupby("seasons").pairs.max(); put("r_replication", f"Out-of-time replication with networks, schedules and densities frozen. Test seasons 2015--2019 ({int(n[S[0]])} pairs) and new seasons 2020--2024 ({int(n[S[1]])} pairs). $E$: electricity (MWh\\,ha$^{{-1}}$\\,yr$^{{-1}}$). At floor: share of seasons and of pairs (\\%). Lower part: differences in LER with 95\\% block-bootstrap intervals.", "tab:r-replication", "lcccccccc", [r" & \multicolumn{4}{c}{2015--2019} & \multicolumn{4}{c}{2020--2024}", r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}", r"Controller & $E$ & Retention & At floor & LER & $E$ & Retention & At floor & LER"], rows)
 
 
 @table
