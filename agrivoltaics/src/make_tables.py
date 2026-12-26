@@ -5,7 +5,7 @@ import numpy as np, pandas as pd
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); RES = os.environ.get("AV_RES", f"{ROOT}/results"); TAB = os.environ.get("AV_TAB", f"{ROOT}/manuscript/tables")
 rd = lambda n: pd.read_csv(f"{RES}/{n}.csv"); T = {}
 ORDER = ["Standard tracking", "Seasonal, extended window", "Seasonal, calendar maturity", "Seasonal, simulated maturity", "Stress rule", "Light-budget rule", "Phenology rule", "Tuned window", "CMA-ES schedule", "Crop-specific window", "SALS"]
-FOUR = ["Standard tracking", "Phenology rule", "CMA-ES schedule", "SALS"]; SC = {"baseline": "Baseline", "+1.5C": r"$+1.5$\,\textdegree C", "+2C": r"$+2$\,\textdegree C", "+3C": r"$+3$\,\textdegree C"}
+FOUR = ["Standard tracking", "Phenology rule", "CMA-ES schedule", "SALS"]; CW = "Crop-specific window"; FIVE = FOUR[:3] + [CW, "SALS"]; SC = {"baseline": "Baseline", "+1.5C": r"$+1.5$\,\textdegree C", "+2C": r"$+2$\,\textdegree C", "+3C": r"$+3$\,\textdegree C"}
 
 
 def f(x, d=3, s=False):
@@ -188,7 +188,7 @@ def s_climates():
     d = rd("rev_climates"); d = d[d.weighting == "pairs"]; c = rd("rev_climates_contrasts"); rows = []
     for s, n in SC.items():
         rows.append(sub(n, 7)); z = d[d.scenario == s].set_index("method"); rows += [[m, f(z.GCR[m]), f(z.E[m], 0), f(z.retention[m]), f(z.seasons_ok[m], 0), f(z.pairs_ok[m], 0), f(z.LER[m])] for m in ORDER if m in z.index]
-        q = c[c.scenario == s].set_index(["a", "b"]).loc[("SALS", "CMA-ES schedule")]; rows.append([f"SALS $-$ CMA-ES schedule", *[""] * 5, f"{f(q['diff'], 3, True)} ({ci(q)})"])
+        rows += [[f"SALS $-$ {b if b[1] == 'M' else b.lower()}", *[""] * 5, f"{f(q['diff'], 3, True)} ({ci(q)})"] for b in ("CMA-ES schedule", CW) for q in [c[c.scenario == s].set_index(["a", "b"]).loc[("SALS", b)]]]
     put("s_climates", "Controllers under warming (density designed again in each climate; seasons with an open-field yield below 0.2\\,t\\,ha$^{-1}$ in that climate left out).", "tab:s-climates", "lcccccc", r"Controller & GCR & $E$ & Retention & Seasons at floor (\%) & Pairs at floor (\%) & LER", rows, pos="p")
 
 
@@ -197,17 +197,17 @@ GN = {"floor": "Floor $\\rho$", "canopy cooling": "Canopy cooling $\\kappa$ (\\t
 
 @table
 def s_settings():
-    d = rd("rev_settings"); d["value"] = d.value.astype(str); rows = []; H = FOUR[:1] + ["Light-budget rule"] + FOUR[1:]
+    d = rd("rev_settings"); d["value"] = d.value.astype(str); rows = []; H = FOUR[:1] + ["Light-budget rule"] + FIVE[1:]; dc = lambda q: [f"{f(r.LER, 3, True)} ({ci(r)})" if r is not None else "--" for b in ("CMA-ES schedule", CW) for r in [q.loc[f"SALS - {b}"] if f"SALS - {b}" in q.index else None]]
     for g, n in GN.items():
         z = d[d.group == g]
         for i, v in enumerate(z.value.unique()):
-            q = z[z.value == v].set_index("method"); r = q.loc["SALS - CMA-ES schedule"] if "SALS - CMA-ES schedule" in q.index else None; rows.append([n if i == 0 else "", f"{float(v):g}", *[f(q.LER[m]) if m in q.index else "--" for m in H], f"{f(r.LER, 3, True)} ({ci(r)})" if r is not None else "--"])
+            q = z[z.value == v].set_index("method"); rows.append([n if i == 0 else "", f"{float(v):g}", *[f(q.LER[m]) if m in q.index else "--" for m in H], *dc(q)])
         rows.append(r"\addlinespace")
     z = d[d.group == "fixed array"]
-    for r in z.itertuples(): rows.append(f"Fixed array, tilt {float(r.value):.0f}\\textdegree & & \\multicolumn{{5}}{{c}}{{{f(r.LER)} (no tracking)}} & --\\\\")
+    for r in z.itertuples(): rows.append(f"Fixed array, tilt {float(r.value):.0f}\\textdegree & & \\multicolumn{{6}}{{c}}{{{f(r.LER)} (no tracking)}} & -- & --\\\\")
     for g, n in (("preprocessing: 2001-2014", "2001--2014 (main)"), ("preprocessing: 2001-2019", "2001--2019")):
-        q = d[d.group == g].set_index("method"); r = q.loc["SALS - CMA-ES schedule"]; rows.append(["Crop calibration", n, *[f(q.LER[m]) if m in q.index else "--" for m in H], f"{f(r.LER, 3, True)} ({ci(r)})"])
-    put("s_settings", "Sensitivity of the LER to the floor, canopy cooling, forecast errors, rotation limit, layout, the minimum open-field yield of a season, and the seasons used to calibrate the crop to the calendar. The controllers are not trained again. All held-out pairs; 95\\% block-bootstrap intervals.", "tab:s-settings", "llcccccc", [r" & & \multicolumn{5}{c}{LER} & SALS $-$", r"\cmidrule(lr){3-7}", "Setting & Value & Standard tracking & Light-budget & Phenology & CMA-ES & SALS & CMA-ES schedule"], rows, size=r"\scriptsize", pos="p")
+        q = d[d.group == g].set_index("method"); rows.append(["Crop calibration", n, *[f(q.LER[m]) if m in q.index else "--" for m in H], *dc(q)])
+    put("s_settings", "Sensitivity of the LER to the floor, canopy cooling, forecast errors, rotation limit, layout, the minimum open-field yield of a season, and the seasons used to calibrate the crop to the calendar. The controllers are not trained again. All held-out pairs; 95\\% block-bootstrap intervals.", "tab:s-settings", "llcccccccc", [r" & & \multicolumn{6}{c}{LER} & \multicolumn{2}{c}{SALS minus}", r"\cmidrule(lr){3-8}\cmidrule(lr){9-10}", "Setting & Value & Standard tracking & Light-budget & Phenology & CMA-ES & Crop-specific & SALS & CMA-ES schedule & Crop-specific window"], rows, size=r"\scriptsize", pos="p")
 
 
 @table
@@ -219,11 +219,11 @@ def s_ablation():
 def s_resolution():
     d = rd("rev_resolution"); rows = []
     for s in d.source.unique():
-        rows.append(sub("Every density simulated" if s == "simulated" else "Interpolated from densities 0.025 apart", 8))
+        rows.append(sub("Every density simulated" if s == "simulated" else "Interpolated from densities 0.025 apart", 10))
         for st in d[d.source == s].step.unique():
-            q = d[(d.source == s) & (d.step == st)].set_index(["a", "b"]); x, y = q.loc[("SALS", "CMA-ES schedule")], q.loc[("CMA-ES schedule", "Phenology rule")]
-            rows.append([f"{st:g}", f(x.LER_a), f(x.LER_b), f(y.LER_b), f(x.GCR_b), f(x.retention_b), f"{f(x['diff'], 4, True)} ({ci(x, d=4)})", f"{f(y['diff'], 4, True)} ({ci(y, d=4)})"])
-    put("s_resolution", "Effect of the step of the density grid. GCR and retention are those of the CMA-ES schedule.", "tab:s-resolution", "lccccccc", [r" & \multicolumn{3}{c}{LER} & & & \multicolumn{2}{c}{Difference in LER (95\% interval)}", r"\cmidrule(lr){2-4}\cmidrule(lr){7-8}", r"Step & SALS & CMA-ES & Phenology & GCR & Retention & SALS $-$ CMA-ES & CMA-ES $-$ phenology"], rows)
+            q = d[(d.source == s) & (d.step == st)].set_index(["a", "b"]); x, w, y = q.loc[("SALS", "CMA-ES schedule")], q.loc[("SALS", CW)], q.loc[("CMA-ES schedule", "Phenology rule")]
+            rows.append([f"{st:g}", f(x.LER_a), f(w.LER_b), f(x.LER_b), f(y.LER_b), f(x.GCR_b), f(x.retention_b), *[f"{f(v['diff'], 4, True)} ({ci(v, d=4)})" for v in (x, w)], f"{f(y['diff'], 4, True)} ({ci(y, d=4)})"])
+    put("s_resolution", "Effect of the step of the density grid. GCR and retention are those of the CMA-ES schedule.", "tab:s-resolution", "lccccccccc", [r" & \multicolumn{4}{c}{LER} & & & \multicolumn{3}{c}{Difference in LER (95\% interval)}", r"\cmidrule(lr){2-5}\cmidrule(lr){8-10}", r"Step & SALS & Crop-specific & CMA-ES & Phenology & GCR & Retention & SALS $-$ CMA-ES & SALS $-$ crop-specific & CMA-ES $-$ phenology"], rows, size=r"\scriptsize")
 
 
 @table
@@ -249,7 +249,7 @@ def s_cost():
 
 @table
 def s_costsens():
-    d = rd("rev_cost_sens"); put("s_costsens", "Sensitivity of the net value (kUSD\\,ha$^{-1}$\\,yr$^{-1}$, 90 USD\\,MWh$^{-1}$ unless stated) to single cost parameters.", "tab:s-costsens", "llcccccc", "Parameter & Value & Standard tracking & Phenology rule & CMA-ES schedule & SALS & Conventional plant & Plant break-even", [[r.parameter, "" if pd.isna(r.value) else f"{r.value:g}", *[f(r[m], 1) for m in FOUR], f(r.plant, 1), f(r.plant_breakeven, 1)] for r in d.iloc])
+    d = rd("rev_cost_sens"); put("s_costsens", "Sensitivity of the net value (kUSD\\,ha$^{-1}$\\,yr$^{-1}$, 90 USD\\,MWh$^{-1}$ unless stated) to single cost parameters.", "tab:s-costsens", "llccccccc", "Parameter & Value & Standard tracking & Phenology rule & CMA-ES schedule & Crop-specific window & SALS & Conventional plant & Plant break-even", [[r.parameter, "" if pd.isna(r.value) else f"{r.value:g}", *[f(r[m], 1) for m in FIVE], f(r.plant, 1), f(r.plant_breakeven, 1)] for r in d.iloc])
 
 
 @table
@@ -274,7 +274,7 @@ def s_mlcurves():
 
 @table
 def s_scale():
-    d = rd("rev_scale"); put("s_scale", "Electricity and module capacity if 5\\% of the physical area of each crop were equipped at the densities designed for the floor, and the share of the crops in the electricity.", "tab:s-scale", "llccccccc", [r" & & & & \multicolumn{5}{c}{Share of electricity (\%)}", r"\cmidrule(lr){5-9}", r"Climate & Controller & PWh\,yr$^{-1}$ & TWp & Wheat & Rice & Maize & Soybean & Potato"], [[SC[r.scenario] if r.method == "Standard tracking" else "", r.method, f(r.PWh, 1), f(r.TWp, 1), *[f(r[f"share_{c}"], 0) for c in ("wheat", "rice", "maize", "soybean", "potato")]] for k in SC for m in ("Standard tracking", "CMA-ES schedule", "SALS") for r in d[(d.scenario == k) & (d.method == m)].iloc])
+    d = rd("rev_scale"); put("s_scale", "Electricity and module capacity if 5\\% of the physical area of each crop were equipped at the densities designed for the floor, and the share of the crops in the electricity.", "tab:s-scale", "llccccccc", [r" & & & & \multicolumn{5}{c}{Share of electricity (\%)}", r"\cmidrule(lr){5-9}", r"Climate & Controller & PWh\,yr$^{-1}$ & TWp & Wheat & Rice & Maize & Soybean & Potato"], [[SC[r.scenario] if r.method == "Standard tracking" else "", r.method, f(r.PWh, 1), f(r.TWp, 1), *[f(r[f"share_{c}"], 0) for c in ("wheat", "rice", "maize", "soybean", "potato")]] for k in SC for m in ("Standard tracking", "CMA-ES schedule", CW, "SALS") for r in d[(d.scenario == k) & (d.method == m)].iloc])
 
 
 @table
@@ -296,12 +296,85 @@ def r_tracker():
 
 
 @table
+def s_decision():
+    d = rd("tracker_decision"); N = {"proportional": "Proportional loss", "conservative": "Simulator, main response", "calibrated": "Simulator, calibrated", "E2_mean": "Ensemble E2, mean", "E3_mean": "Ensemble E3, mean"}; rows = []
+    for t in (.80, .85, .90, .95):
+        z = d[np.isclose(d.threshold, t)].set_index("predictor"); rows.append(sub(f"Threshold {t:.2f}: {int(z.n_obs_safe.iloc[0])} of 20 measurements at or above it", 9)); rows += [[n, *[int(z[c][k]) for c in ("tp", "fp", "fn", "tn")], *[f(z[c][k], 2) for c in ("false_safe_share", "sensitivity", "specificity", "balanced_accuracy")]] for k, n in N.items()]
+    put("s_decision", "Classification of the 20 measurements as at or above a threshold of retention. `Predicted above': the model gives at least the threshold. False-safe share: measured below among those predicted above (--: none predicted above).", "tab:s-decision", "lcccccccc", [r" & \multicolumn{2}{c}{Predicted above} & \multicolumn{2}{c}{Predicted below} & & & & ", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}", "Predictor & Measured above & Measured below & Measured above & Measured below & False-safe share & Sensitivity & Specificity & Balanced accuracy"], rows)
+
+
+@table
+def r_replication():
+    d = rd("rev_replication"); c = rd("rev_replication_contrasts"); rows = []; S = ("2015-2019", "2020-2024"); g = d.set_index(["seasons", "method"])
+    for m in FIVE: rows.append([m, *[f(g[k][(s, m)], n) for s in S for k, n in (("E", 0), ("retention", 3), ("pairs_ok", 0), ("LER", 3))]])
+    rows.append(r"\midrule")
+    for a, b in (("SALS", CW), ("SALS", "CMA-ES schedule"), (CW, "CMA-ES schedule"), ("CMA-ES schedule", "Phenology rule"), ("Phenology rule", "Standard tracking")):
+        q = c[(c.a == a) & (c.b == b)].set_index("seasons"); rows.append(f"{a} $-$ {b if b[1] == 'M' else b.lower()} & " + " & ".join(rf"\multicolumn{{4}}{{c}}{{{f(q['diff'][s], 4, True)} ({ci(q.loc[s], d=4)})}}" for s in S) + r"\\")
+    n = d.groupby("seasons").pairs.max(); put("r_replication", f"Out-of-time replication with networks, schedules and densities frozen. Test seasons 2015--2019 ({int(n[S[0]])} pairs) and new seasons 2020--2024 ({int(n[S[1]])} pairs). $E$: electricity (MWh\\,ha$^{{-1}}$\\,yr$^{{-1}}$). Lower part: differences in LER with 95\\% block-bootstrap intervals.", "tab:r-replication", "lcccccccc", [r" & \multicolumn{4}{c}{2015--2019} & \multicolumn{4}{c}{2020--2024}", r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}", r"Controller & $E$ & Retention & Pairs at floor (\%) & LER & $E$ & Retention & Pairs at floor (\%) & LER"], rows)
+
+
+@table
+def s_replicationcrop():
+    d = rd("rev_replication_crops"); rows = []
+    for a, b in (("SALS", CW), ("SALS", "CMA-ES schedule")):
+        rows.append(sub(f"{a} minus {b if b[1] == 'M' else b.lower()}", 6)); z = d[(d.a == a) & (d.b == b)]
+        for s in ("2015-2019", "2020-2024"): q = z[z.seasons == s].set_index("crop"); rows.append([s.replace("-", "--"), *[f"{f(q['diff'][k], 3, True)} ({ci(q.loc[k])})" for k in ("wheat", "rice", "maize", "soybean", "potato")]])
+    put("s_replicationcrop", "Differences in LER by crop in the test seasons and in the new seasons (95\\% block-bootstrap intervals; descriptive).", "tab:s-replicationcrop", "lccccc", "Seasons & Wheat & Rice & Maize & Soybean & Potato", rows, size=r"\scriptsize")
+
+
+HOW = {"designed": "Density designed under the true response", "designed, matched pairs": "The same, only comparable pairs", "matched": "Matched retention of 0.90", "density of the main response": "Density designed under the main response", "same array": "One array for both (simple schedule's density)"}
+
+
+@table
+def r_protocols():
+    d = rd("rev_protocols"); rows = []
+    for b in (CW, "CMA-ES schedule"):
+        rows.append(sub(f"SALS minus {b if b[1] == 'M' else b.lower()}", 7))
+        for h, n in HOW.items():
+            z = d[(d.b == b) & (d.how == h)]; e = z[z.kind.isin(["E2", "E3"])]["diff"]; o = z[z.kind.isin(["fixed", "window"])]["diff"]; p = (int(z.pairs.min()), int(z.pairs.max())); rows.append([n, f"{p[0]}" if p[0] == p[1] else f"{p[0]}--{p[1]}", f"{f(e.mean(), 3, True)} ({f(e.min(), 3, True)} to {f(e.max(), 3, True)})", f"{f(o.mean(), 3, True)} ({f(o.min(), 3, True)} to {f(o.max(), 3, True)})", int((z.lo95 > 0).sum()), int((z.hi95 < 0).sum()), int(z.equivalent.sum())])
+    put("r_protocols", "SALS against the two optimised schedules under all 32 shade responses, for five ways of setting the density. Mean (smallest to largest) difference in LER; number of responses for which the 95\\% interval lies above or below zero, and for which the two are equivalent for a margin of 0.01. Comparable pairs: those whose retention crosses 0.90 within the range of densities for both controllers.", "tab:r-protocols", "lcccccc", [r" & & \multicolumn{2}{c}{Difference in LER} & \multicolumn{3}{c}{Responses (of 32)}", r"\cmidrule(lr){3-4}\cmidrule(lr){5-7}", "Density & Pairs & 24 ensemble members & 8 other responses & Above 0 & Below 0 & Equivalent"], rows)
+
+
+@table
+def s_protocols():
+    d = rd("rev_protocols"); d = d[d.b == CW]; x = rd("rev_protocols_excluded"); x = x[x.b == CW]; rows = []; H = ["designed", "designed, matched pairs", "matched", "same array"]
+    for k, t in (("fixed", "Fixed responses"), ("window", "Critical period"), ("E2", "Ensemble E2"), ("E3", "Ensemble E3")):
+        rows.append(sub(t, 8))
+        for r in d[d.kind == k].response.unique():
+            z = d[(d.kind == k) & (d.response == r)].set_index("how"); e = x[(x.kind == k) & (x.response == r)].set_index("group"); q = lambda h: f"{f(z['diff'][h], 3, True)} ({ci(z.loc[h], 'lo90', 'hi90')})" + (r"$^{\ast}$" if z.equivalent[h] else "")
+            rows.append([RN.get(r, r.replace("-0", "--0").replace("window ", "period ").capitalize()), *[q(h) for h in H], int(e.pairs["comparable"]), f(e.at_max["excluded"], 0), f"{f(e.g['comparable'], 2)} / {f(e.g['excluded'], 2)}"])
+    put("s_protocols", "SALS minus crop-specific window in LER under each of the 32 responses, with 90\\% block-bootstrap intervals ($^{\\ast}$: equivalent for a margin of 0.01). Comparable: pairs whose retention crosses 0.90 within the range of densities for both controllers; the others mostly reach the largest density of 0.50 before the yield falls to the floor. Coverage: mean designed density of the schedule at the comparable / the excluded pairs.", "tab:s-protocols", "lccccccc", [r" & \multicolumn{4}{c}{Difference in LER} & \multicolumn{3}{c}{Pairs}", r"\cmidrule(lr){2-5}\cmidrule(lr){6-8}", r"Response & Designed & Designed, comparable pairs & Matched retention & One array & Comparable & Excluded at 0.50 (\%) & Coverage"], rows, size=r"\scriptsize", pos="p")
+
+
+@table
+def r_severity():
+    d = rd("rev_severity").set_index("method"); rows = [[m, *[f(d[c][m], 1) for c in ("below_90", "below_80", "below_70")], *[f(d[c][m]) for c in ("p5", "shortfall_if_missed", "worst10")], *[f(d[c][m], 1) for c in ("pairs_below_85", "pairs_below_80")]] for m in FIVE]
+    put("r_severity", "How far the yield falls below the floor at the designed densities, 2015--2019. Shares of seasons and of pairs (mean over the test seasons) with a retention below a level; 5th percentile of the retention of a season; mean shortfall below 0.90 in the seasons that miss it; mean retention of the worst 10\\% of seasons. Every pair has the same weight.", "tab:r-severity", "lcccccccc", [r" & \multicolumn{3}{c}{Seasons below (\%)} & 5th & Mean & Worst & \multicolumn{2}{c}{Pairs below (\%)}", r"\cmidrule(lr){2-4}\cmidrule(lr){8-9}", r"Controller & 0.90 & 0.80 & 0.70 & percentile & shortfall & 10\% & 0.85 & 0.80"], rows)
+
+
+@table
+def s_costpaired():
+    d = rd("rev_cost_paired"); rows = [[f"{r.a} $-$ {r.b if r.b[1] == 'M' else r.b.lower()}" if i % 3 == 0 else "", int(r.price), f"{f(r['diff'], 0, True)} ({ci(r, 'lo', 'hi', 0)})", f(r.share_positive, 0), f(r.dE, 1, True) if i % 3 == 0 else "", f(r.dg, 4, True) if i % 3 == 0 else ""] for i, r in enumerate(d.iloc)]
+    put("s_costpaired", "Paired differences in net value (USD\\,ha$^{-1}$\\,yr$^{-1}$) between controllers at three electricity prices, with 95\\% block-bootstrap intervals (sampling of pairs only). For SALS a positive difference is the largest extra annual cost of sensing, computing and maintenance at which it would still earn as much as the schedule.", "tab:s-costpaired", "lccccc", r"Contrast & Price (USD\,MWh$^{-1}$) & Difference in net value & Pairs with a gain (\%) & Difference in $E$ & Difference in GCR", rows)
+
+
+@table
+def s_belief():
+    rows = []
+    for e in ("E2", "E3"):
+        a, b, c = rd(f"rev_design_{e}"), rd(f"rev_design_parameter_{e}"), rd(f"rev_design_belief_{e}").iloc[0]
+        for k, t in (("held-out member", f"Truth: member of {e}"), ("fixed response", f"Truth: fixed response, belief {e}")):
+            rows.append(sub(t, 5)); x, y = (z[z.kind == k].set_index("rule") for z in (a, b)); rows += [[rule_name(f"{float(r):.3f}").replace("Mean response, floor", "Floor").replace("Margin: floor", "Floor"), f(x.compliance[i], 1), f(x.LER[i]), f(y.compliance[r], 1), f(y.LER[r])] for i, r in zip([i for i in x.index if i != "response known"], y.index)]
+    put("s_belief", "Two ways of designing for the mean of an ensemble with the CMA-ES schedule: with the mean of the retention predicted by the members (used in the main text) and with the retention predicted for the mean parameters.", "tab:s-belief", "lcccc", [r" & \multicolumn{2}{c}{Mean of the predictions} & \multicolumn{2}{c}{Mean parameters}", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}", r"Design floor & At floor (\%) & LER & At floor (\%) & LER"], rows)
+
+
+@table
 def r_deploy():
     d = rd("rev_deployment"); rows = []; first = None
     for (t, c, g), z in d.groupby(["trial", "crop", "gcr"], sort=False):
         q = z.groupby("controller")[["measured", "measured_shade", "retention", "E", "shade", "sharing_days", "switches", "travel_day", "largest_hourly"]].mean()
-        for i, m in enumerate(["Standard tracking", "CMA-ES schedule", "SALS"]): r = q.loc[m]; rows.append([f"{c.capitalize()}, GCR {g:.2f}" if i == 0 else "", m, f"{f(r.measured, 2)} ({f(r.measured_shade, 2)})" if i == 0 else "--", f(r.retention, 2), f(r.shade, 2), f(r.E, 0), f(r.sharing_days, 0), f(r.travel_day, 0)])
-    put("r_deploy", "Virtual deployment at trial sites with reported array geometry: means over the trial seasons. Only the first number column is measured (relative yield, with the reported shade in brackets); everything else is simulated. Travel: mean daily rotation of the tracker over the year.", "tab:r-deploy", "llcccccc", [r" & & Measured & \multicolumn{5}{c}{Simulated}", r"\cmidrule(lr){3-3}\cmidrule(lr){4-8}", r"Trial & Controller & Retention (shade) & Retention & Shade & $E$ (MWh\,ha$^{-1}$) & Days with $u>0.5$ & Travel (\textdegree\,d$^{-1}$)"], rows)
+        for i, m in enumerate(["Standard tracking", "CMA-ES schedule", CW, "SALS"]): r = q.loc[m]; rows.append([f"{c.capitalize()}, GCR {g:.2f}" if i == 0 else "", m, f"{f(r.measured, 2)} ({f(r.measured_shade, 2)})" if i == 0 else "--", f(r.retention, 2), f(r.shade, 2), f(r.E, 0), f(r.sharing_days, 0), f(r.travel_day, 0)])
+    put("r_deploy", "Site-informed counterfactual simulations for trial sites with a reported ground coverage: means over the trial seasons. Only the first number column is measured (relative yield, with the reported shade in brackets); everything else is simulated with a single-axis tracker, also for the Italian plant, which has dual-axis trackers. Travel: mean rotation of the tracker per day over the year, during daylight.", "tab:r-deploy", "llcccccc", [r" & & Measured & \multicolumn{5}{c}{Simulated}", r"\cmidrule(lr){3-3}\cmidrule(lr){4-8}", r"Trial & Controller & Retention (shade) & Retention & Shade & $E$ (MWh\,ha$^{-1}$) & Days with $u>0.5$ & Travel (\textdegree\,d$^{-1}$)"], rows)
 
 
 if __name__ == "__main__":

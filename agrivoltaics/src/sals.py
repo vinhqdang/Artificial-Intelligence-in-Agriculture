@@ -270,6 +270,21 @@ def make_budget(a, b, target, k_track=1.2, k_share=0.45):
     return u_budget
 
 
+def make_cumulative_budget(a, b, target, lam, k_track=1.2, k_share=0.45):
+    """Light-budget rule with memory: the balance B of the days since the start of the window, target minus estimated light, is carried over,
+    B_t = B_{t-1} + D - R_t, and the target of the day becomes D + lam * B. R_t is the operator's own estimate (forecast and array geometry).
+    target and lam hold one number per crop."""
+    tg, lm = torch.as_tensor(target, dtype=torch.float32), torch.as_tensor(lam, dtype=torch.float32); mem = {}
+
+    def u_cumulative(f):
+        if "B" not in mem or f[0, 12] == 0: mem["B"] = torch.zeros(f.shape[0])
+        ghi, g, c = 30.0 * f[:, 5], f[:, 7], f[:, 13:18]; D = (c * tg).sum(1)
+        gate = f[:, 8] * ((f[:, 0] > a) & (f[:, 0] < b)).float(); need = D + (c * lm).sum(1) * mem["B"] - ghi * (1 - k_track * g)
+        u = gate * (need / (ghi * (k_track - k_share) * g + 1e-6)).clamp(0, 1)
+        mem["B"] = mem["B"] + gate * (D - ghi * (1 - (k_track - (k_track - k_share) * u) * g)); return u
+    return u_cumulative
+
+
 def make_window(a, b):
     """Tunable phenology rule: share light while thermal time is between a and b of the season requirement."""
     def u_window(f):

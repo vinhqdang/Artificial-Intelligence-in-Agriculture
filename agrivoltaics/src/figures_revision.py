@@ -5,7 +5,7 @@ import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pooled as Q
 FIG = os.environ.get("AV_FIG", f"{Q.ROOT}/manuscript/figures"); INK, SEC, GRID = "#191919", "#666666", "#dddddd"
-COL = {"Standard tracking": "#666666", "Phenology rule": "#eda100", "CMA-ES schedule": "#2a78d6", "SALS": "#4a3aa7"}; MK = {"Standard tracking": "s", "Phenology rule": "^", "CMA-ES schedule": "o", "SALS": "D"}
+COL = {"Standard tracking": "#666666", "Phenology rule": "#eda100", "CMA-ES schedule": "#2a78d6", "Crop-specific window": "#1baf7a", "SALS": "#4a3aa7"}; MK = {"Standard tracking": "s", "Phenology rule": "^", "CMA-ES schedule": "o", "Crop-specific window": "v", "SALS": "D"}
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": SEC, "axes.labelcolor": INK, "xtick.color": SEC, "ytick.color": SEC, "legend.frameon": False})
 
 
@@ -27,7 +27,7 @@ def frontier():
     ax[0].axvline(0.9, color=SEC, lw=0.8, ls=":"); ax[0].text(0.902, 0.02, "floor", color=SEC, fontsize=7, transform=ax[0].get_xaxis_transform()); ax[0].invert_xaxis()
     ax[0].set(xlabel="Mean yield retention", ylabel="Relative electricity $e$"); ax[1].set(xlabel="Ground coverage ratio", ylabel="Land-equivalent ratio")
     for a, l in zip(ax, "ab"): a.set_title(f"({l})", loc="left", fontsize=8); a.grid(color=GRID, lw=0.4)
-    h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, ncol=4, loc="lower center"); fig.tight_layout(rect=(0, 0.08, 1, 1)); save(fig, "frontier")
+    h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, ncol=5, loc="lower center", fontsize=7); fig.tight_layout(rect=(0, 0.08, 1, 1)); save(fig, "frontier")
 
 
 def ranking():
@@ -63,7 +63,7 @@ def trajectory():
     import torch, sals as A, simulate as S, components as C
     torch.set_num_threads(2); D = A.load_all()["baseline"]; yo, _ = Q.refs("baseline"); s, y = D["site"].numpy().astype(int), D["year"].numpy().astype(int); m = np.isin(s, Q.held(0)) & np.isin(y, A.TEST_YEARS) & (yo[s, y - 2001] >= Q.MIN_OPEN)
     d = S._sel(D, torch.where(torch.tensor(m))[0]); n = len(d["site"]); g = torch.full((n,), 0.15); irr = (d["irr_frac"] > 0.5).float(); B = np.linspace(0, 1.15, 47); X = 0.5 * (B[1:] + B[:-1]); out = {}
-    for lab, specs in (("SALS", [f"net:sals_s0_seed{i}" for i in range(3)]), ("CMA-ES schedule", [Q.spec("ramp", 0)]), ("Phenology rule", ["phenology"])):
+    for lab, specs in (("SALS", [f"net:sals_s0_seed{i}" for i in range(3)]), ("CMA-ES schedule", [Q.spec("ramp", 0)]), ("Crop-specific window", [Q.spec("cropwindow", 0)]), ("Phenology rule", ["phenology"])):
         U = []
         for sp in specs:
             c, TT = C.method(sp), []      # thermal time is read from the controller input
@@ -73,7 +73,7 @@ def trajectory():
             rel = torch.stack(TT, 1).numpy(); a = d["active"].numpy() > 0; k = np.digitize(rel[a], B) - 1; U.append((rel[a], rec["u"].numpy()[a], k))
         q = np.concatenate([u for _, u, _ in U]); k = np.concatenate([k for *_, k in U]); out[lab] = np.array([[q[k == i].mean(), *np.quantile(q[k == i], [.1, .9])] if (k == i).sum() > 30 else [np.nan] * 3 for i in range(len(X))])
     fig, ax = plt.subplots(figsize=(4.6, 2.7)); ax.axvspan(0.45, 0.65, color="#efefef", lw=0); ax.text(0.55, 1.04, "critical period", ha="center", fontsize=7, color=SEC); ax.fill_between(X, out["SALS"][:, 1], out["SALS"][:, 2], color=COL["SALS"], alpha=0.18, lw=0)
-    for lab in ("Phenology rule", "CMA-ES schedule", "SALS"): ax.plot(X, out[lab][:, 0], color=COL[lab], lw=1.8, label=lab, ls={"Phenology rule": "--"}.get(lab, "-"))
+    for lab in ("Phenology rule", "CMA-ES schedule", "Crop-specific window", "SALS"): ax.plot(X, out[lab][:, 0], color=COL[lab], lw=1.8, label=lab, ls={"Phenology rule": "--", "Crop-specific window": "-."}.get(lab, "-"))
     ax.set(xlabel="Thermal time relative to the requirement for maturity", ylabel="Light-sharing level $u$", ylim=(-0.02, 1.1), xlim=(0, 1.1)); ax.grid(color=GRID, lw=0.4); ax.legend(loc="lower center", fontsize=7); fig.tight_layout(); save(fig, "trajectory")
     pd.DataFrame({"tt": X, **{f"{k}_{c}": v[:, i] for k, v in out.items() for i, c in enumerate(("mean", "q10", "q90"))}}).to_csv(f"{Q.RES}/rev_trajectory.csv", index=False)
 

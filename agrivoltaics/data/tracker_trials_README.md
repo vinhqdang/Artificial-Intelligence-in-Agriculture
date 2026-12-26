@@ -11,15 +11,21 @@ None of them was used to calibrate the simulator.
 | Monticelli d'Ongina, Italy, 2021 | soybean | dual axis | 10.3390/horticulturae8121160 |
 
 Values were taken from the extraction tables of Kaymaz Ozcanli et al., Zenodo 10.5281/zenodo.24116963 (CC BY 4.0).
-The soybean and potato yields, shading and dates were also checked in the articles (all potato values agree). **The maize and
-durum wheat articles have not been read yet; check their numbers against the originals.**
+The soybean, potato and durum wheat values and dates were also checked in the articles.
+
+Maize
+- `Full` is the area below contiguous modules (reported shading 20-25%; 0.225 is used and both ends are run), `Half` the area
+  below modules in a checkerboard pattern (about 12%). The labels were checked with the data set of the trial
+  (10.4231/0JKD-A159) and with the published mean loss of 7.7% in the fully shaded area for 2020-2022.
+- `python3 src/validate_tracker.py --swap` exchanges the shading of the two treatments (sensitivity; files `*_swap.csv`).
+- Sowing and harvest: 2020 checked in Gupta et al. (10.1016/j.crsus.2024.100148, same site). **The dates of 2019, 2021 and
+  2022, the shading and the cultivar note were taken from a quotation of 10.1038/s44264-026-00141-0; check them in the article.**
 
 Open points
-- Purdue reports two agrivoltaic values per year (a, b); what they stand for is not known yet. Shading is a reported range
-  (about 12% in the checkerboard region, 20-25% in the fully shaded region); 18.5% is used, and the ends of the range are also run.
-- Sowing and maturity dates are assumed for maize and wheat; potato dates and irrigation (2024 rainfed) are those of the article. Shifting them by 15 days either way changes the pooled error by at most 0.01.
+- Seasons use the calendar of each trial (`sow_doy`, `mat_doy`; `season_dates` where a row covers several seasons). Shifting all
+  dates by 15 days either way changes the pooled RMSE of the simulator by less than 0.01.
 - Shading is measured with a PAR sensor only for wheat; for potato and soybean it was modelled by the authors.
-- The "a" and "b" values and the treatments of one trial share a control, so the 20 comparisons are not independent.
+- The treatments of one trial share a control, so the 20 comparisons are not independent.
 - Three of the four trials use dual-axis trackers; the simulator has a single axis.
 
 Left out, with reasons

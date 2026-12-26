@@ -2,10 +2,12 @@
 """Tracker validation: error metrics, safety-decision errors, leave-one-trial-out
 checks and endpoint-group errors for the five yield predictors.
 
-Reads  results/tracker_validation.csv
+Reads  results/tracker_validation.csv (or AV_TRACKER_IN)
 Writes results/tracker_metrics.csv, results/tracker_decision.csv,
        results/tracker_loo.csv, results/tracker_endpoints.csv
+       (suffix AV_TRACKER_SUFFIX, e.g. _swap, inserted before .csv)
 """
+import os
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +15,8 @@ import pandas as pd
 
 BASE = Path(__file__).resolve().parent.parent
 RES = BASE / "results"
+IN = Path(os.environ.get("AV_TRACKER_IN", RES / "tracker_validation.csv"))
+SUF = os.environ.get("AV_TRACKER_SUFFIX", "")
 
 PREDS = ["proportional", "conservative", "calibrated", "E2_mean", "E3_mean"]
 THRESHOLDS = [0.80, 0.85, 0.90, 0.95]
@@ -24,7 +28,7 @@ ENDPOINTS = {
     "fresh tuber": ["potato"],
 }
 
-df = pd.read_csv(RES / "tracker_validation.csv")
+df = pd.read_csv(IN)
 df["group"] = df["trial"] + " " + df["crop"]
 GROUPS = list(dict.fromkeys(df["group"]))
 assert len(GROUPS) == 4, f"expected 4 trial-crop groups, found {len(GROUPS)}"
@@ -105,7 +109,7 @@ for p in PREDS:
     metrics.loc[p, "boot_RMSEdiff_vs_prop_lo"] = lo
     metrics.loc[p, "boot_RMSEdiff_vs_prop_hi"] = hi
 metrics["n"] = metrics["n"].astype(int)
-metrics.to_csv(RES / "tracker_metrics.csv")
+metrics.to_csv(RES / f"tracker_metrics{SUF}.csv")
 
 
 # ------------------------------------------------------------ 2. decisions
@@ -142,7 +146,7 @@ for p in PREDS:
             "balanced_accuracy": bal,
         })
 decision = pd.DataFrame(decision_rows)
-decision.to_csv(RES / "tracker_decision.csv", index=False)
+decision.to_csv(RES / f"tracker_decision{SUF}.csv", index=False)
 
 # --------------------------------------------------------------- 3. LOO
 loo_rows = []
@@ -193,7 +197,7 @@ for label, pred in [("recalibrated slope", recal_pred), ("mean of other trials",
     })
 
 loo = pd.DataFrame(loo_rows)
-loo.to_csv(RES / "tracker_loo.csv", index=False)
+loo.to_csv(RES / f"tracker_loo{SUF}.csv", index=False)
 
 # ----------------------------------------------------------- 4. endpoints
 endpoint_rows = []
@@ -210,7 +214,7 @@ for name, crops in ENDPOINTS.items():
             "bias": s["bias"],
         })
 endpoints = pd.DataFrame(endpoint_rows)
-endpoints.to_csv(RES / "tracker_endpoints.csv", index=False)
+endpoints.to_csv(RES / f"tracker_endpoints{SUF}.csv", index=False)
 
 
 # ------------------------------------------------------------- printing

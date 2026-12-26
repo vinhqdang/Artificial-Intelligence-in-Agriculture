@@ -1,5 +1,5 @@
 years,level,units,units_with_violation,share,steps_violating,largest_fall_in_retention,retention_falls,largest_rise_in_loss
-calibration (2010-2014),pair x member,3252,0,0.0,0.0,0.016093142706962382,4.70479704797048,
+calibration (2010-2014),pair x member,3252,0,0.0,0.0,0.016093142706962382,4.797047970479705,
 calibration (2010-2014),pair (mean over members),271,0,0.0,0.0,,,0.0
-test (2015-2019),pair x member,3252,0,0.0,0.0,0.014359814128301673,5.50430504305043,
+test (2015-2019),pair x member,3252,0,0.0,0.0,0.014359814128301673,5.627306273062731,
 test (2015-2019),pair (mean over members),271,0,0.0,0.0,,,0.0

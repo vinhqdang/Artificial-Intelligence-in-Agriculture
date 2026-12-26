@@ -36,6 +36,13 @@ C="python3 src/components.py"
   for r in 45 80; do for m in static phenology; do echo "AV_MAXROT=$r $C u $m suffix=_rot$r"; done
     for sp in 0 1 2; do for m in ${R[$sp]} net:sals_s${sp}_seed0; do echo "AV_MAXROT=$r $C $sp $m suffix=_rot$r"; done; done; done
   for a in 0 30; do echo "$C u fixed:$a"; done
+  # crop-specific window in every setting of the other controllers
+  for sp in 0 1 2; do CW=cropwindow:$(cwin $sp)
+    for sc in +3C +1.5C +2C; do echo "$C $sp $CW scen=$sc"; done; echo "AV_CALIB=full $C $sp $CW"
+    for k in 0 2; do echo "$C $sp $CW kappa=$k"; done; for r in 45 80; do echo "AV_MAXROT=$r $C $sp $CW suffix=_rot$r"; done; echo "$C $sp $CW step=0.005"; done
+  # frozen controllers on the seasons 2020-2024 (needs src/recent_seasons.py; protocol in REPLICATION_PROTOCOL_2020_2024.md)
+  for m in static phenology; do echo "$C u $m scen=recent"; done
+  for sp in 0 1 2; do for m in ${R[$sp]} cropwindow:$(cwin $sp) net:sals_s${sp}_seed0 net:sals_s${sp}_seed1 net:sals_s${sp}_seed2; do echo "$C $sp $m scen=recent"; done; done
 } > results/eval_jobs.out
 xargs -P 4 -I{} bash -c '{}' < results/eval_jobs.out
 echo evaluation finished

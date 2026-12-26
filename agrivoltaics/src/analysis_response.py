@@ -1,5 +1,5 @@
 """Dependence of controller ranking and of the density design on the shade response (protocol: pooled.py).
-Usage: python analysis_response.py [ranking] [design] [conformal] [network]. Outputs: results/rev_*.csv
+Usage: python analysis_response.py [ranking] [rank_protocols] [design] [conformal] [network]. Outputs: results/rev_*.csv
 
 Responses: the main response (proportional growth, c = 0, with the harvest-index penalty), the 12 members of ensembles E2 and E3, three further fixed responses
 (calibrated, field-fitted, harsh) and variants of the critical window. The controllers were trained or tuned under the main response only."""
@@ -22,6 +22,28 @@ CW = "Crop-specific window"; CTRL = "CMA-ES schedule"          # controller of t
 MARGINS = np.round(np.arange(0.90, 0.9901, 0.005), 3)
 # Calibration never sees the test seasons: on the calibration pairs the density is designed from 2001-2009 and judged on 2010-2014, as the test pairs are designed from 2001-2014 and judged on 2015-2019.
 CAL = (Q.YEARS <= 2009, (Q.YEARS >= 2010) & (Q.YEARS <= 2014)); EVAL = (Q.HI, Q.TE)
+
+
+def rank_protocols():
+    """SALS minus the crop-specific window (and minus the CMA-ES schedule) under all 32 responses in five ways: density designed under the true response (all pairs, and only
+    the pairs that can be compared at matched retention), matched retention, density designed under the main response, and one array for both controllers
+    (the density of the simple schedule under the main response)."""
+    main, rows, ex = FIXED["proportional growth (main)"], [], []; allr = [("fixed", k, r) for k, r in FIXED.items()] + [("window", k, r) for k, r in WINDOWS.items()] + [(e, f"member {i}", r) for e in ENS for i, r in enumerate(ENS[e])]
+    pm = lambda x: x.groupby(["method", "split", "site"]).ler.mean().groupby(["method", "site"]).mean().reset_index()
+    runs = list(Q.controllers([CTRL, CW, "SALS"])); base = {(m, sp, n): Q.design(Q.Grid(t, n, resp=main).restrict(Q.held(sp))) for m, sp, n, t in runs}; one = {(b, sp): v for (b, sp, n), v in base.items() if b != "SALS"}
+    for kind, name, r in allr:
+        T = {(m, sp, n): Q.Grid(t, n, resp=r).restrict(Q.held(sp)) for m, sp, n, t in runs}; ev = lambda ix: Q.by_pair(pd.concat([Q.outcome(T[k], ix(k)).assign(method=k[0], split=k[1], run=k[2]) for k in T if ix(k) is not None]))
+        D, Fz, M = ev(lambda k: Q.design(T[k])), ev(lambda k: base[k]), pm(Q.matched([CTRL, CW, "SALS"], resp=r))
+        for b in (CW, CTRL):
+            same = ev(lambda k: one[b, k[1]] if k[0] in ("SALS", b) else None); el = M.pivot(index="site", columns="method", values="ler")[["SALS", b]].dropna().index
+            for how, d in (("designed", D), ("designed, matched pairs", D[D.site.isin(el)]), ("matched", M), ("density of the main response", Fz), ("same array", same)):
+                c = Q.contrast(d, "SALS", b); rows.append(dict(kind=kind, response=name, how=how, equivalent=bool(c["lo90"] > -0.01 and c["hi90"] < 0.01), **c))
+            for c in ("r", "e"): q = Q.contrast(same, "SALS", b, c); rows[-1].update({f"d_{c}": q["diff"], f"d_{c}_lo": q["lo95"], f"d_{c}_hi": q["hi95"]})
+            z = D[D.method == b].set_index("site"); inn = z.index.isin(el)
+            for lab, k in (("comparable", inn), ("excluded", ~inn)):
+                q = z[k]; ex.append(dict(kind=kind, response=name, b=b, group=lab, pairs=len(q), g=q.g.mean(), at_max=(q.g >= FINE[-1] - 1e-9).mean() * 100, no_array=q.none.mean() * 100, r=q.r.mean(), yo=q.yo.mean(), **{c: int((CROP[q.index.values] == i).sum()) for i, c in enumerate(C.CROPS)}))
+        print(kind, name, flush=True)
+    save(pd.DataFrame(rows), "protocols"); save(pd.DataFrame(ex), "protocols_excluded")
 
 
 def ranking():
@@ -53,6 +75,10 @@ class Unit:
     """Retention tables of the design controller on the held-out pairs of one split, for any response. years: masks of the design and of the judged seasons."""
     def __init__(self, sp, years=EVAL):
         self.sp, self.name, self.c, self.years = sp, Q.spec("ramp", sp), {}, years
+    def belief(self, R, by="prediction"):
+        """History retention expected by a designer who holds the members R equally likely: the mean of their predicted retention curves; by="parameter": the
+        prediction with the mean parameters (sensitivity). The two differ because the yield contains the product of c and h."""
+        return self(mean_resp(R))[0] if by == "parameter" else np.mean([self(m)[0] for m in R], 0)
     def __call__(self, r):
         k = key(r)
         if k not in self.c:
@@ -70,14 +96,14 @@ def result(truth, ix):
     return r, l, np.where(ix < 0, 0.0, FINE[np.maximum(ix, 0)])
 
 
-def units(ens="E2", years=EVAL):
-    """One row per (split, pair, true response, design): in-ensemble truths are held-out members, the belief is the mean of the other 11; for the fixed responses it is the mean of all 12."""
+def units(ens="E2", years=EVAL, by="prediction"):
+    """One row per (split, pair, true response, design): in-ensemble truths are held-out members, the belief is the mean prediction of the other 11; for the fixed responses that of all 12."""
     out = []; M = ENS[ens]
     for sp in Q.SPLITS:
-        U = Unit(sp, years); cases = [("held-out member", str(k), M[k], mean_resp([m for j, m in enumerate(M) if j != k])) for k in range(12)] + [("fixed response", n, r, mean_resp(M)) for n, r in FIXED.items()]
+        U = Unit(sp, years); cases = [("held-out member", str(k), M[k], [m for j, m in enumerate(M) if j != k]) for k in range(12)] + [("fixed response", n, r, M) for n, r in FIXED.items()]
         for kind, name, true, bel in cases:
-            T, B = U(true), U(bel)
-            for lab, ix in [(f"{d:.3f}", choose(B[0], d)) for d in MARGINS] + [("response known", choose(T[0], RHO))]:
+            T, B = U(true), U.belief(bel, by)
+            for lab, ix in [(f"{d:.3f}", choose(B, d)) for d in MARGINS] + [("response known", choose(T[0], RHO))]:
                 r, l, g = result(T, ix); out.append(pd.DataFrame(dict(split=sp, site=U.sites, kind=kind, truth=name, rule=lab, r=r, ler=l, g=g)))
     X = pd.concat(out, ignore_index=True).dropna(subset=["r"]); X["ok"] = (X.r >= RHO).astype(float); X["crop"] = np.array(C.CROPS)[CROP[X.site]]
     return X
@@ -108,6 +134,8 @@ def design():
         X = units(e); X.to_parquet(f"{RES}/rev_design_units_{e}.parquet"); keep = X.rule.isin(["0.900", "0.920", "0.940", "0.960", "0.980", "response known"])
         save(summary(X[keep], ["kind"]), f"design_{e}"); save(summary(X[keep], ["kind", "crop"]), f"design_crop_{e}"); save(summary(X[keep & (X.kind == "fixed response")], ["truth"]), f"design_fixed_{e}")
         save(summary(X, ["kind"]), f"frontier_{e}")
+        P = units(e, by="parameter"); save(summary(P[P.rule.isin(["0.900", "0.920", "0.940", "0.960", "0.980"])], ["kind"]), f"design_parameter_{e}")
+        a, b = (Z[Z.rule == "0.900"].set_index(["split", "site", "kind", "truth"]).g for Z in (X, P)); save(pd.DataFrame([dict(ensemble=e, mean_change_g=(b - a).mean(), largest_change_g=(b - a).abs().max(), share_changed=((b - a).abs() > 1e-9).mean() * 100)]), f"design_belief_{e}")
     save(in_range(), "in_range")
 
 
@@ -163,8 +191,8 @@ def network():
     import torch
     torch.set_num_threads(int(os.environ.get("AV_THREADS", "2"))); K = np.arange(0, len(FINE), 5); GS = FINE[K]; NG = len(K); M = ENS["E2"]; tabs = {}
     for sp, yr in [(s, y) for s in Q.SPLITS for y in ("cal", "eval")]:
-        U = Unit(sp, CAL if yr == "cal" else EVAL); T = [tuple(a[:, K] for a in U(m)) for m in M]; F = {n: tuple(a[:, K] for a in U(r)) for n, r in FIXED.items()}; bel = [U(mean_resp([m for j, m in enumerate(M) if j != k]))[0][:, K] for k in range(12)]
-        tabs[sp, yr] = (U.sites, T, F, bel, U(mean_resp(M))[0][:, K])
+        U = Unit(sp, CAL if yr == "cal" else EVAL); T = [tuple(a[:, K] for a in U(m)) for m in M]; F = {n: tuple(a[:, K] for a in U(r)) for n, r in FIXED.items()}; bel = [U.belief([m for j, m in enumerate(M) if j != k])[:, K] for k in range(12)]
+        tabs[sp, yr] = (U.sites, T, F, bel, U.belief(M)[:, K])
     lat = np.abs(SITES.lat.values) / 60
     def feat(sites, curves): st = np.stack(curves); return np.concatenate([st.mean(0), st.min(0), st.max(0), np.eye(5)[CROP[sites]], lat[sites][:, None]], 1)
     def make(sp, k, yr="eval"):
@@ -204,5 +232,5 @@ def network():
 
 
 if __name__ == "__main__":
-    for part in sys.argv[1:] or ["ranking", "design", "conformal", "network"]:
+    for part in sys.argv[1:] or ["ranking", "rank_protocols", "design", "conformal", "network"]:
         globals()[part]()

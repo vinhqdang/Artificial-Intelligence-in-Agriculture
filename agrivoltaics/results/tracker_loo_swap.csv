@@ -1,0 +1,27 @@
+row_type,dropped_trial,predictor,n,rmse,bias,slope_b
+drop_one,Purdue maize,proportional,12,0.14381475642877078,-0.109475,
+drop_one,Purdue maize,conservative,12,0.17037857112911822,-0.13994166666666666,
+drop_one,Purdue maize,calibrated,12,0.16220719774411985,-0.12639999999999998,
+drop_one,Purdue maize,E2_mean,12,0.16882216481651138,-0.061533333333333336,
+drop_one,Purdue maize,E3_mean,12,0.15370744126424066,-0.02362499999999999,
+drop_one,Mantova wheat,proportional,18,0.131879684224338,-0.10114444444444443,
+drop_one,Mantova wheat,conservative,18,0.14611670944069938,-0.08397222222222221,
+drop_one,Mantova wheat,calibrated,18,0.14611670944069938,-0.08397222222222221,
+drop_one,Mantova wheat,E2_mean,18,0.16720000332270066,-0.0011111111111110935,
+drop_one,Mantova wheat,E3_mean,18,0.1611436522692305,0.028700000000000028,
+drop_one,Mantova potato,proportional,14,0.13786287441823175,-0.12053571428571427,
+drop_one,Mantova potato,conservative,14,0.1445170800582804,-0.08285,
+drop_one,Mantova potato,calibrated,14,0.136219471022737,-0.07124285714285714,
+drop_one,Mantova potato,E2_mean,14,0.17572085208404511,-0.001592857142857118,
+drop_one,Mantova potato,E3_mean,14,0.1639519790321893,0.021200000000000035,
+drop_one,Monticelli soybean,proportional,16,0.13408637141782903,-0.10374999999999998,
+drop_one,Monticelli soybean,conservative,16,0.12427854551369676,-0.06411875,
+drop_one,Monticelli soybean,calibrated,16,0.11578814706177828,-0.0539625,
+drop_one,Monticelli soybean,E2_mean,16,0.12623853660827983,0.06323125000000002,
+drop_one,Monticelli soybean,E3_mean,16,0.13876994226056308,0.08680625000000003,
+slope b,Purdue maize,,8,,,0.6373419914126847
+slope b,Mantova wheat,,2,,,0.5959130032229967
+slope b,Mantova potato,,6,,,0.3914217513559265
+slope b,Monticelli soybean,,4,,,0.6168770588229281
+recalibrated slope,pooled over 4 held-out trials,recalibrated slope,20,0.10975011326378875,-0.008016987747347598,
+mean of other trials,pooled over 4 held-out trials,mean of other trials,20,0.13930757126457805,-0.0024253571428571596,
