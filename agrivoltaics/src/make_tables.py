@@ -101,6 +101,7 @@ def r_ranking():
         z = d[d.kind == k]; l = L.loc[k]["CMA-ES schedule"]; o = [k, f"{f(l.mean())} ({f(l.min())}--{f(l.max())})"]
         for a, b in C: q = z[(z.a == a) & (z.b == b)]["diff"]; o.append(f"{f(q.mean(), 3, True)} ({f(q.min(), 3, True)} to {f(q.max(), 3, True)})")
         rows.append(o)
+    rows = [r if isinstance(r, str) else r[:1] + [c.replace("$+$", "").replace(" to ", ", ") for c in r[1:]] for r in rows]          # compact cells
     put("r_ranking", "Ranking of the controllers when the shade response changes. The controllers are those trained and tuned under the main response; the density is designed again under each response. LER of the CMA-ES schedule and differences in LER, with 95\\% block-bootstrap intervals for the single responses.", "tab:r-ranking", "lccccc",
         [r" & & \multicolumn{2}{c}{CMA-ES schedule minus} & \multicolumn{2}{c}{SALS minus}", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}", "Shade response & LER & Standard tracking & Phenology rule & CMA-ES schedule & Crop-specific window"], rows, size=r"\scriptsize")
 

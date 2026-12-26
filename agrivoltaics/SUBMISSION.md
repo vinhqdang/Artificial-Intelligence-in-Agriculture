@@ -79,9 +79,16 @@ Open items before submitting:
 - All three submissions so far (AIA-D-26-01992, AGSY-D-26-04991, COMPAG-D-26-11872) were returned without external review.
 
 ## Fourth submission: Smart Agricultural Technology (package ready, not submitted)
-- Package: `agrivoltaics/submission_SmartAgriculturalTechnology/` (cover letter, abstract, highlights, graphical abstract, LaTeX source zip, manuscript PDF 27 pages, supplement PDF 51 pages, separate figure files, title/abstract/keywords text).
+- Package: `agrivoltaics/submission_SmartAgriculturalTechnology/` (cover letter, abstract, highlights, graphical abstract, LaTeX source zip, manuscript PDF 32 pages, supplement PDF 34 pages, separate figure files, title/abstract/keywords text).
 - Format per the guide for authors: abstract within 250 words, 7 keywords, 5 highlights of at most 85 characters, numbered references with abbreviated journal names, single anonymised review, research data Option B. The journal is open access and charges an article publishing charge.
-- New content: test of the simulator, without refitting, against 20 yield comparisons from four published field trials under solar trackers (`data/tracker_trials.csv`, `src/validate_tracker.py`, `src/fig_tracker.py`). The simulator underestimates retained yield by 0.10 on average, RMSE 0.15 against 0.14 for proportional loss; the ensemble contains 6 of 20 measurements. Abstract, highlights, results, discussion, limitations and conclusions were revised accordingly.
+- Field trials: the simulator is tested, without refitting, against 20 yield comparisons from four published trials under solar trackers. It underestimates yield retention by 0.10 on average (RMSE 0.15 against 0.14 for proportional loss).
+- Major revision after a pre-submission reviewer report (Major Revision). All tables were computed again under one protocol (`src/pooled.py`, `src/components.py`, `run_revision_eval.sh`; tables by `src/make_tables.py`):
+  - Unit of analysis: 222 distinct held-out crop-site pairs, averaged over splits and training seeds; intervals from a bootstrap of 10-degree blocks; equivalence tests.
+  - Density step 0.005 instead of 0.05, density chosen from 2001-2014 and judged on 2015-2019; comparisons repeated for four climates and other settings.
+  - Baselines added: seasonal sharing that stops at maturity, a light-budget rule and a crop-specific window (two dates per crop). The crop-specific window was added after the results by crop were known; the manuscript says so.
+  - Main result: the neural controller (LER 1.311) beats one schedule for all crops (1.302) by 0.009 and is equivalent to the crop-specific window (1.311). The ranking was repeated under 32 shade responses.
+  - Design margins and the design network are calibrated only on seasons up to 2014.
+  - Dropped from the paper: feedback controllers, controllers conditioned on the floor, chance-constrained training, ensemble E1.
 - Open items before submitting:
   - PENDING (Springer Nature platform is down worldwide): check the maize (Sanchez et al. 2026) and durum wheat (Dal Pra et al. 2024) numbers in the original articles when the platform is back; until then they come from the extraction tables of a review, and the manuscript says so. The potato (Colauzzi et al. 2026) and soybean articles have been checked; planting and harvest dates and irrigation of potato were corrected and the comparison was run again.
   - Declaration of generative AI use: added before the reference list (support for coding and writing). The template of the guide has a field for the name of the tool; no name is given.
